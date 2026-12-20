@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>BEST スタジオ｜画像・映像・YouTube 微分＆減色線画スタジオ</title>
+<style>
+:root{--bg:#0c1118;--panel:#151d29;--panel-2:#1c2636;--border:#2a384e;--text:#f1f5f9;--muted:#96a5bc;--accent:#38bdf8;--accent-2:#5eead4;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+header{padding:9px 14px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.title-wrap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;font-weight:700}
+.badge{font-size:11px;color:var(--accent-2);background:rgba(94,234,212,.1);border:1px solid rgba(94,234,212,.3);padding:2px 7px;border-radius:999px;font-weight:600}
+.header-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+button,.file-label{background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover,.file-label:hover{background:#233046;border-color:var(--accent)}
+button.active{background:#0284c7;border-color:#7dd3fc;color:#fff}
+button.primary{background:var(--accent);color:#06121a;border-color:var(--accent);font-weight:700}
+input[type=file]{display:none}
+.yt-bar{padding:7px 14px;background:#111722;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.yt-bar label{font-size:12px;color:var(--accent-2);font-weight:600;white-space:nowrap}
+.yt-input{flex:1;min-width:220px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 9px;font-size:12px}
+.yt-input:focus{outline:none;border-color:var(--accent)}
+.workspace{flex:1;display:grid;grid-template-columns:295px 1fr;gap:10px;padding:10px;min-height:calc(100vh - 86px)}
+.controls{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:calc(100vh - 106px)}
+.section{border-top:1px solid rgba(42,56,78,.65);padding-top:8px}
+.section:first-child{border-top:none;padding-top:0}
+.section-title{font-size:11px;font-weight:700;color:var(--accent-2);letter-spacing:.04em;margin-bottom:6px}
+.field{display:flex;flex-direction:column;gap:3px;margin-bottom:7px}
+.field-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:6px}
+.field-val-wrap{display:flex;align-items:center;gap:4px}
+.num-input{width:64px;background:var(--panel-2);color:var(--accent-2);border:1px solid var(--border);border-radius:4px;padding:2px 5px;font-size:11px;font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.num-input:focus{outline:none;border-color:var(--accent)}
+.unit-text{font-size:10px;color:var(--muted);min-width:14px}
+input[type=range],select{width:100%}
+select{background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:12px}
+input[type=range]{accent-color:var(--accent);cursor:pointer}
+.hint{font-size:10px;color:var(--muted);line-height:1.35}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.canvas-area{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;max-height:calc(100vh - 106px);position:relative}
+.stage-wrap{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;overflow:hidden}
+canvas{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;background:#090c11}
+.yt-frame-wrap{width:min(640px,100%);aspect-ratio:16/9;background:#070a0f;border:1px solid var(--border);border-radius:6px;overflow:hidden;display:none;flex-direction:column;gap:6px;padding:6px}
+.yt-frame-wrap.active{display:flex}
+.yt-frame-wrap iframe{width:100%;flex:1;border:none;border-radius:4px;background:#000}
+.yt-note{font-size:10px;color:var(--muted);line-height:1.35}
+.status-bar{font-size:11px;color:var(--muted);text-align:center;width:100%}
+.extra-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tool-note{font-size:10px;color:var(--muted);line-height:1.4}
+.recording{color:#f87171!important;border-color:#f87171!important}
+video{display:none}
+@media(max-width:860px){.workspace{grid-template-columns:1fr;min-height:auto}.controls,.canvas-area{max-height:none}canvas{max-height:60vh}}
+</style>
+</head>
+<body>
+<header>
+  <div class="title-wrap">
+    <h1>BEST スタジオ</h1>
+    <span class="badge">WebGL2 GPU処理 / 20階調 減色＋線画 / 最大4K (3840px)</span>
+  </div>
+  <div class="header-actions">
+    <label class="file-label">画像/動画を開く<input type="file" id="fileInput" accept="image/*,video/*" /></label>
+    <button id="cameraBtn">ライブカメラ</button>
+    <button id="screenBtn">画面共有</button>
+    <button id="stopLiveBtn">停止</button>
+    <button id="recordBtn">● 録画開始</button>
+    <button id="stopRecordBtn" disabled>録画停止</button>
+    <button class="primary" id="downloadBtn">PNG保存</button>
+  </div>
+</header>
+
+<div class="yt-bar">
+  <label for="ytUrlInput">YouTube URL</label>
+  <input type="text" id="ytUrlInput" class="yt-input" placeholder="https://www.youtube.com/watch?v=... または https://youtu.be/... を入力" />
+  <button id="loadYtBtn">YouTubeを開く</button>
+  <button id="closeYtBtn">YouTubeを閉じる</button>
+</div>
+
+<div class="yt-bar">
+  <label for="panoInput">360°画像</label>
+  <label class="file-label">全天球画像を開く<input type="file" id="panoInput" accept="image/*" /></label>
+  <button id="panoResetBtn">視点リセット</button>
+  <span class="yt-note">正距円筒図法の360°画像に対応。ドラッグで視点移動、ホイールでズーム。</span>
+</div>
+
+<main class="workspace">
+  <aside class="controls">
+    <div class="section">
+      <div class="section-title">プリセット「best」</div>
+      <div class="btn-row">
+        <button id="restoreBestBtn">bestに戻す</button>
+        <button id="exportBestJsonBtn">JSON書き出し</button>
+      </div>
+      <div class="hint" id="presetStatus">best設定（20階調・45°対角0.5・1〜99%正規化・素材幅自動追従（最大4K））適用中</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">表示・線画・色調調整</div>
+      <div class="field">
+        <div class="field-row"><span>色のありなし</span></div>
+        <select id="colorMode">
+          <option value="color" selected>あり（カラー減色＋線画）</option>
+          <option value="mono">なし（モノクロ線画）</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-row"><span>線のしきい値（二値化）</span><div class="field-val-wrap"><input type="number" class="num-input" id="threshNum" min="0" max="255" step="1" value="230" /></div></div>
+        <input type="range" id="thresh" min="0" max="255" step="1" value="230" />
+      </div>
+      <div class="field">
+        <div class="field-row"><span>線の太さ / 強調（勾配倍率）</span><div class="field-val-wrap"><input type="number" class="num-input" id="gainNum" min="0.2" max="5.0" step="0.1" value="1.0" /></div></div>
+        <input type="range" id="gain" min="0.2" max="5.0" step="0.1" value="1.0" />
+      </div>
+      <div class="field">
+        <div class="field-row"><span>減色の階調数</span><div class="field-val-wrap"><input type="number" class="num-input" id="levelsNum" min="2" max="32" step="1" value="20" /></div></div>
+        <input type="range" id="levels" min="2" max="32" step="1" value="20" />
+      </div>
+      <div class="field">
+        <div class="field-row"><span>合成バランス（彩度重み）</span><div class="field-val-wrap"><input type="number" class="num-input" id="satWeightNum" min="0" max="1" step="0.05" value="0.50" /></div></div>
+        <input type="range" id="satWeight" min="0" max="1" step="0.05" value="0.5" />
+      </div>
+      <div class="field">
+        <div class="field-row"><span>45°軸ブレンド量</span><div class="field-val-wrap"><input type="number" class="num-input" id="axis45WeightNum" min="0" max="1" step="0.05" value="0.50" /></div></div>
+        <input type="range" id="axis45Weight" min="0" max="1" step="0.05" value="0.5" />
+      </div>
+      <div class="field">
+        <div class="field-row"><span>最終の明度</span><div class="field-val-wrap"><input type="number" class="num-input" id="outBrightNum" min="-100" max="100" step="1" value="25" /></div></div>
+        <input type="range" id="outBright" min="-100" max="100" step="1" value="25" />
+      </div>
+      <div class="field">
+        <div class="field-row"><span>最終の彩度</span><div class="field-val-wrap"><input type="number" class="num-input" id="outSatNum" min="0" max="2.5" step="0.05" value="1.25" /></div></div>
+        <input type="range" id="outSat" min="0" max="2.5" step="0.05" value="1.25" />
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">処理幅・ヒストグラム正規化</div>
+      <div class="field">
+        <div class="field-row"><span>処理幅追従方式</span></div>
+        <select id="resAutoMode">
+          <option value="auto" selected>画像・映像の幅に合わせる（上限4K・3840px）</option>
+          <option value="manual">手動指定幅を使う</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-row"><span>処理幅（手動時・最大3840px）</span><div class="field-val-wrap"><input type="number" class="num-input" id="resNum" min="320" max="3840" step="40" value="3840" /><span class="unit-text">px</span></div></div>
+        <input type="range" id="res" min="320" max="3840" step="40" value="3840" />
+        <div class="hint">4K出力は3840×2160。GPU・ブラウザの最大テクスチャサイズや録画エンコーダーの対応状況によっては、処理速度や録画可否が制限されます。</div>
+      </div>
+      <div class="field">
+        <div class="field-row"><span>ヒストグラム補正</span></div>
+        <select id="histNormMode">
+          <option value="percentile" selected>外れ値カット正規化（1%〜99%）</option>
+          <option value="none">なし</option>
+          <option value="equalize">ヒストグラム均等化</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-row"><span>補正の強さ</span><div class="field-val-wrap"><input type="number" class="num-input" id="histNormStrengthNum" min="0" max="1" step="0.05" value="0.50" /></div></div>
+        <input type="range" id="histNormStrength" min="0" max="1" step="0.05" value="0.5" />
+      </div>
+    </div>
+  </aside>
+
+  <section class="canvas-area">
+    <div class="stage-wrap">
+      <canvas id="outCanvas" width="1280" height="720"></canvas>
+      <div class="yt-frame-wrap" id="ytFrameWrap">
+        <iframe id="ytIframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen title="YouTube Player"></iframe>
+        <div class="yt-note">※ブラウザのセキュリティ仕様（CORS/DRM）により外部YouTube映像のピクセル直接取得は制限されるため、再生プレイヤーを表示しています。ローカル動画や「画面共有」でYouTubeタブを選ぶと微分＋減色線画をかけられます。</div>
+      </div>
+    </div>
+    <div class="status-bar" id="statusBar">準備完了：画像・動画を開くか、ライブカメラ／画面共有／YouTube URLを入力してください</div>
+  </section>
+</main>
+
+<video id="videoEl" playsinline muted loop></video>
+<canvas id="panoramaCanvas" width="1280" height="720" hidden></canvas>
+
+<script>
+const BEST_PRESET = {
+  res:"3840", resAutoMode:"auto", outScale:"1", mode:"posterLine",
+  source:"both", lumSatMethod:"norm", satWeight:"0.5", gradMethod:"l1",
+  compositeMethod:"multiply", axis45Mode:"diag", axis45Weight:"0.5",
+  blur:"0", gain:"1", thresh:"230", levels:"20", smooth:"0",
+  sketchBlur:"1", sketchStrength:"0", deblock:"0", colorMode:"color",
+  outBright:"25", outSat:"1.25", histNormMode:"percentile",
+  histNormStrength:"0.5"
+};
+
+const $ = id => document.getElementById(id);
+const canvas = $("outCanvas");
+const videoEl = $("videoEl");
+const statusBar = $("statusBar");
+const presetStatus = $("presetStatus");
+const ytFrameWrap = $("ytFrameWrap");
+const ytIframe = $("ytIframe");
+const state = {...BEST_PRESET};
+let sourceType = "sample", staticImage = null, rafId = null;
+let lastVideoTime = -1, lastTick = 0, fps = 0, lastRenderMs = 0;
+let gl, mainProgram, histProgram, sourceTexture, histTexture, histFbo;
+let histPixels = null, histLut = new Uint8Array(256), histLutTexture;
+let currentW = 0, currentH = 0, currentHistKey = "", currentPosterLevels = -1;
+let posterLut = new Uint8Array(256), posterTexture;
+let outputReady = false;
+let panoramaImage = null, panoramaActive = false;
+let panoGL = null, panoProgram = null, panoTexture = null;
+let panoYaw = 0, panoPitch = 0, panoFov = 1.15;
+let panoDragging = false, panoLastX = 0, panoLastY = 0;
+let mediaRecorder = null, recordedChunks = [], recordingStream = null;
+let recordStartedAt = 0, recordTimer = null;
+
+function shader(type, source) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, source); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+function program(vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, shader(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+const VERT = `#version 300 es
+in vec2 aPos; out vec2 vUv;
+void main(){ vUv=aPos*0.5+0.5; gl_Position=vec4(aPos,0.0,1.0); }`;
+
+const HIST_FRAG = `#version 300 es
+precision highp float;
+uniform sampler2D uSource; uniform vec2 uSize;
+in vec2 vUv; out vec4 fragColor;
+float lum(vec3 c){return dot(c,vec3(0.299,0.587,0.114));}
+void main(){
+  vec2 pixel=floor(vUv*(uSize*0.5))*2.0;
+  vec2 uv=(pixel+vec2(0.5))/uSize;
+  vec3 c=texture(uSource,uv).rgb;
+  fragColor=vec4(lum(c),0.0,0.0,1.0);
+}`;
+
+const MAIN_FRAG = `#version 300 es
+precision highp float;
+uniform sampler2D uSource;
+uniform sampler2D uHistLut;
+uniform vec2 uTexel;
+uniform float uGain, uSatWeight, uAxis45Weight, uThresh;
+uniform float uLevels, uBright, uOutSat, uMono, uApplyHist, uHistStrength;
+in vec2 vUv; out vec4 fragColor;
+float lum(vec3 c){return dot(c,vec3(0.299,0.587,0.114));}
+float sat(vec3 c){float hi=max(c.r,max(c.g,c.b));float lo=min(c.r,min(c.g,c.b));return hi>0.0?(hi-lo)/hi:0.0;}
+vec3 corrected(vec2 uv){
+  vec3 c=texture(uSource,uv).rgb;
+  if(uApplyHist>0.5){
+    float l=lum(c);
+    float t=texture(uHistLut,vec2((l*255.0+0.5)/256.0,0.5)).r;
+    float ratio=l>0.00392157?clamp(t/max(l,0.00392157),0.25,3.0):1.0;
+    c=clamp(c*ratio,0.0,1.0);
+  }
+  return c;
+}
+vec2 feature(vec2 uv){
+  vec3 c=corrected(uv);
+  return vec2(lum(c),sat(c));
+}
+void main(){
+  vec2 t=uTexel;
+  vec2 tl=feature(vUv+vec2(-t.x,-t.y));
+  vec2 tc=feature(vUv+vec2(0.0,-t.y));
+  vec2 tr=feature(vUv+vec2(t.x,-t.y));
+  vec2 ml=feature(vUv+vec2(-t.x,0.0));
+  vec2 mc=feature(vUv);
+  vec2 mr=feature(vUv+vec2(t.x,0.0));
+  vec2 bl=feature(vUv+vec2(-t.x,t.y));
+  vec2 bc=feature(vUv+vec2(0.0,t.y));
+  vec2 br=feature(vUv+vec2(t.x,t.y));
+  float q=0.25*uGain;
+  float lgx=(-tl.x+tr.x-2.0*ml.x+2.0*mr.x-bl.x+br.x)*q;
+  float lgy=(-tl.x-2.0*tc.x-tr.x+bl.x+2.0*bc.x+br.x)*q;
+  float lMag=abs(lgx)+abs(lgy);
+  float sgx=(-tl.y+tr.y-2.0*ml.y+2.0*mr.y-bl.y+br.y)*q;
+  float sgy=(-tl.y-2.0*tc.y-tr.y+bl.y+2.0*bc.y+br.y)*q;
+  float sMag=abs(sgx)+abs(sgy);
+  if(uAxis45Weight>0.0){
+    float diagScale=0.70710678118*q;
+    float lg45=(-tl.x+br.x)*2.0+(-tc.x+mr.x)+(-ml.x+bc.x);
+    float lg135=(-tr.x+bl.x)*2.0+(-tc.x+ml.x)+(-mr.x+bc.x);
+    float lDiag=(abs(lg45)+abs(lg135))*diagScale;
+    float lMixed=(lMag+lDiag)*0.5*(0.6+0.4*uAxis45Weight);
+    lMag=max(lMag*(1.0-uAxis45Weight*0.4),lMixed);
+    float sg45=(-tl.y+br.y)*2.0+(-tc.y+mr.y)+(-ml.y+bc.y);
+    float sg135=(-tr.y+bl.y)*2.0+(-tc.y+ml.y)+(-mr.y+bc.y);
+    float sDiag=(abs(sg45)+abs(sg135))*diagScale;
+    float sMixed=(sMag+sDiag)*0.5*(0.6+0.4*uAxis45Weight);
+    sMag=max(sMag*(1.0-uAxis45Weight*0.4),sMixed);
+  }
+  float edge=sqrt(lMag*lMag+pow(sMag*(0.5+uSatWeight),2.0))*255.0;
+  bool isLine=edge>max(0.0,255.0-uThresh);
+  if(uMono>0.5 || isLine){
+    float v=clamp((isLine?uBright:uBright+255.0)/255.0,0.0,1.0);
+    fragColor=vec4(vec3(v),1.0); return;
+  }
+  vec3 c=corrected(vUv);
+  float stepSize=255.0/max(1.0,uLevels-1.0);
+  c=floor(c*255.0/stepSize+0.5)*stepSize/255.0;
+  float y=lum(c);
+  c=clamp(vec3(y)+(c-vec3(y))*uOutSat,0.0,1.0);
+  c=clamp(c+vec3(uBright/255.0),0.0,1.0);
+  fragColor=vec4(c,1.0);
+}`;
+
+function initGL(){
+  gl=canvas.getContext("webgl2",{alpha:false,antialias:false,preserveDrawingBuffer:true});
+  if(!gl) throw new Error("WebGL2を利用できません。Chrome/Edgeのハードウェアアクセラレーションを確認してください。");
+  mainProgram=program(VERT,MAIN_FRAG); histProgram=program(VERT,HIST_FRAG);
+  const vao=gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vbo=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  for(const p of [mainProgram,histProgram]){
+    const loc=gl.getAttribLocation(p,"aPos"); gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  }
+  gl.useProgram(mainProgram);
+  sourceTexture=makeTexture(); histLutTexture=makeTexture();
+  histTexture=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,histTexture);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  histFbo=gl.createFramebuffer();
+  posterTexture=makeTexture();
+  outputReady=true;
+}
+function makeTexture(){
+  const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  return t;
+}
+function resizeTargets(w,h){
+  if(w===currentW&&h===currentH)return;
+  currentW=w;currentH=h;canvas.width=w;canvas.height=h;
+  const hw=Math.max(1,Math.ceil(w/2)),hh=Math.max(1,Math.ceil(h/2));
+  gl.bindTexture(gl.TEXTURE_2D,histTexture);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,hw,hh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,histFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,histTexture,0);
+  histPixels=new Uint8Array(hw*hh*4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  currentHistKey="";
+}
+function targetWidth(naturalW){
+  const cap=Math.max(240,Math.min(3840,Number(state.res)||3840));
+  return state.resAutoMode==="manual"?cap:Math.max(240,Math.min(cap,Math.round(naturalW||1280)));
+}
+function captureSource(){
+  let source;
+  if(sourceType==="panorama"&&panoramaActive)source=$("panoramaCanvas");
+  else if(sourceType==="image"&&staticImage)source=staticImage;
+  else if((sourceType==="video"||sourceType==="live")&&videoEl.readyState>=2&&videoEl.videoWidth>0)source=videoEl;
+  else if(sourceType==="sample")source=workCanvas;
+  else return false;
+  let nw=source.videoWidth||source.naturalWidth||source.width||1280;
+  let nh=source.videoHeight||source.naturalHeight||source.height||720;
+  const w=targetWidth(nw),h=Math.max(1,Math.round(w*nh/nw));
+  if(workCanvas.width!==w||workCanvas.height!==h){workCanvas.width=w;workCanvas.height=h;}
+  if(source!==workCanvas)workCtx.drawImage(source,0,0,w,h);
+  resizeTargets(w,h);
+  return true;
+}
+const workCanvas=document.createElement("canvas");
+const workCtx=workCanvas.getContext("2d",{alpha:false});
+
+// 360° panorama renderer. The equirectangular image is sampled as the inside
+// surface of a virtual sphere; the result is rendered to a normal 2D canvas.
+function initPanoramaGL(){
+  const pc=$("panoramaCanvas");
+  panoGL=pc.getContext("webgl2",{alpha:false,antialias:false,preserveDrawingBuffer:true});
+  if(!panoGL) throw new Error("360°表示用WebGL2を初期化できません");
+  const vs=`#version 300 es
+  in vec2 aPos; out vec2 vUv;
+  void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}`;
+  const fs=`#version 300 es
+  precision highp float;
+  uniform sampler2D uPanorama;
+  uniform vec2 uResolution;
+  uniform float uYaw,uPitch,uFov;
+  in vec2 vUv;out vec4 fragColor;
+  const float PI=3.141592653589793;
+  void main(){
+    vec2 p=(vUv*2.0-1.0);
+    p.x*=uResolution.x/uResolution.y;
+    float z=1.0/tan(uFov*0.5);
+    vec3 d=normalize(vec3(p.x,-p.y,z));
+    float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);
+    d=vec3(cy*d.x+sy*d.z,d.y,-sy*d.x+cy*d.z);
+    d=vec3(d.x,cp*d.y-sp*d.z,sp*d.y+cp*d.z);
+    float longitude=atan(d.x,d.z);
+    float latitude=asin(clamp(d.y,-1.0,1.0));
+    vec2 uv=vec2(longitude/(2.0*PI)+0.5,0.5-latitude/PI);
+    fragColor=vec4(texture(uPanorama,uv).rgb,1.0);
+  }`;
+  function make(type,code){
+    const s=panoGL.createShader(type);panoGL.shaderSource(s,code);panoGL.compileShader(s);
+    if(!panoGL.getShaderParameter(s,panoGL.COMPILE_STATUS))throw new Error(panoGL.getShaderInfoLog(s));
+    return s;
+  }
+  panoProgram=panoGL.createProgram();
+  panoGL.attachShader(panoProgram,make(panoGL.VERTEX_SHADER,vs));
+  panoGL.attachShader(panoProgram,make(panoGL.FRAGMENT_SHADER,fs));
+  panoGL.linkProgram(panoProgram);
+  if(!panoGL.getProgramParameter(panoProgram,panoGL.LINK_STATUS))throw new Error(panoGL.getProgramInfoLog(panoProgram));
+  const vao=panoGL.createVertexArray();panoGL.bindVertexArray(vao);
+  const b=panoGL.createBuffer();panoGL.bindBuffer(panoGL.ARRAY_BUFFER,b);
+  panoGL.bufferData(panoGL.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),panoGL.STATIC_DRAW);
+  const loc=panoGL.getAttribLocation(panoProgram,"aPos");panoGL.enableVertexAttribArray(loc);panoGL.vertexAttribPointer(loc,2,panoGL.FLOAT,false,0,0);
+  panoTexture=panoGL.createTexture();panoGL.bindTexture(panoGL.TEXTURE_2D,panoTexture);
+  panoGL.texParameteri(panoGL.TEXTURE_2D,panoGL.TEXTURE_MIN_FILTER,panoGL.LINEAR);
+  panoGL.texParameteri(panoGL.TEXTURE_2D,panoGL.TEXTURE_MAG_FILTER,panoGL.LINEAR);
+  panoGL.texParameteri(panoGL.TEXTURE_2D,panoGL.TEXTURE_WRAP_S,panoGL.REPEAT);
+  panoGL.texParameteri(panoGL.TEXTURE_2D,panoGL.TEXTURE_WRAP_T,panoGL.CLAMP_TO_EDGE);
+}
+function renderPanorama(){
+  if(!panoramaImage||!panoGL)return;
+  const pc=$("panoramaCanvas");
+  const w=targetWidth(3840),h=Math.max(1,Math.round(w*9/16));
+  if(pc.width!==w||pc.height!==h){pc.width=w;pc.height=h;}
+  panoGL.viewport(0,0,w,h);panoGL.useProgram(panoProgram);
+  panoGL.activeTexture(panoGL.TEXTURE0);panoGL.bindTexture(panoGL.TEXTURE_2D,panoTexture);
+  panoGL.pixelStorei(panoGL.UNPACK_FLIP_Y_WEBGL,true);
+  panoGL.texImage2D(panoGL.TEXTURE_2D,0,panoGL.RGBA,panoGL.RGBA,panoGL.UNSIGNED_BYTE,panoramaImage);
+  panoGL.uniform1i(panoGL.getUniformLocation(panoProgram,"uPanorama"),0);
+  panoGL.uniform2f(panoGL.getUniformLocation(panoProgram,"uResolution"),w,h);
+  panoGL.uniform1f(panoGL.getUniformLocation(panoProgram,"uYaw"),panoYaw);
+  panoGL.uniform1f(panoGL.getUniformLocation(panoProgram,"uPitch"),panoPitch);
+  panoGL.uniform1f(panoGL.getUniformLocation(panoProgram,"uFov"),panoFov);
+  panoGL.drawArrays(panoGL.TRIANGLE_STRIP,0,4);
+}
+function loadPanorama(file){
+  if(!file||!file.type.startsWith("image/"))return;
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    panoramaImage=img;panoramaActive=true;sourceType="panorama";
+    panoYaw=0;panoPitch=0;panoFov=1.15;
+    renderPanorama();currentHistKey="";
+    statusBar.textContent=`360°画像表示中：${file.name} | ドラッグで視点操作`;
+    startLoop();
+    URL.revokeObjectURL(url);
+  };
+  img.onerror=()=>{statusBar.textContent="360°画像を読み込めませんでした";URL.revokeObjectURL(url);};
+  img.src=url;
+}
+function setupPanoramaControls(){
+  const pc=canvas;
+  pc.style.touchAction="none";pc.style.cursor="grab";
+  pc.addEventListener("pointerdown",e=>{panoDragging=true;pc.style.cursor="grabbing";panoLastX=e.clientX;panoLastY=e.clientY;pc.setPointerCapture(e.pointerId);});
+  pc.addEventListener("pointermove",e=>{
+    if(!panoDragging||!panoramaActive)return;
+    const dx=e.clientX-panoLastX,dy=e.clientY-panoLastY;panoLastX=e.clientX;panoLastY=e.clientY;
+    panoYaw-=dx*0.004;panoPitch=Math.max(-1.45,Math.min(1.45,panoPitch+dy*0.004));
+    renderPanorama();renderFrame();
+  });
+  const stop=()=>{panoDragging=false;pc.style.cursor="grab";};
+  pc.addEventListener("pointerup",stop);pc.addEventListener("pointercancel",stop);
+  pc.addEventListener("wheel",e=>{
+    if(!panoramaActive)return;e.preventDefault();
+    panoFov=Math.max(0.45,Math.min(1.8,panoFov+Math.sign(e.deltaY)*0.07));
+    renderPanorama();renderFrame();
+  },{passive:false});
+  $("panoInput").addEventListener("change",e=>loadPanorama(e.target.files[0]));
+  $("panoResetBtn").addEventListener("click",()=>{
+    panoYaw=0;panoPitch=0;panoFov=1.15;renderPanorama();renderFrame();
+  });
+}
+
+function buildHistogramLut(){
+  const mode=state.histNormMode,s=Math.max(0,Math.min(1,Number(state.histNormStrength)));
+  const key=`${mode}|${s}|${currentW}x${currentH}`;
+  if(key===currentHistKey)return;
+  currentHistKey=key;
+  for(let i=0;i<256;i++)histLut[i]=i;
+  if(mode==="none"||s<=0)return;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,histFbo);
+  gl.viewport(0,0,Math.ceil(currentW/2),Math.ceil(currentH/2));
+  gl.useProgram(histProgram);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sourceTexture);
+  gl.uniform1i(gl.getUniformLocation(histProgram,"uSource"),0);
+  gl.uniform2f(gl.getUniformLocation(histProgram,"uSize"),currentW,currentH);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.readPixels(0,0,Math.ceil(currentW/2),Math.ceil(currentH/2),gl.RGBA,gl.UNSIGNED_BYTE,histPixels);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  const hist=new Uint32Array(256);let count=0;
+  for(let i=0;i<histPixels.length;i+=4){hist[histPixels[i]]++;count++;}
+  if(!count)return;
+  if(mode==="percentile"){
+    const loT=count*.01,hiT=count*.99;let acc=0,lo=0,hi=255;
+    for(let b=0;b<256;b++){acc+=hist[b];if(acc>=loT){lo=b;break;}}
+    acc=0;for(let b=0;b<256;b++){acc+=hist[b];if(acc>=hiT){hi=b;break;}}
+    const inv=255/Math.max(1,hi-lo)*s,keep=1-s;
+    for(let b=0;b<256;b++)histLut[b]=Math.round((b*keep+Math.min(255*s,Math.max(0,(b-lo)*inv)))*255/255);
+  }else if(mode==="equalize"){
+    let acc=0,minB=0;while(minB<255&&hist[minB]===0)minB++;
+    const cdf=new Uint32Array(256);for(let b=0;b<256;b++){acc+=hist[b];cdf[b]=acc;}
+    const cmin=cdf[minB],den=Math.max(1,count-cmin),scale=255/den*s,keep=1-s;
+    for(let b=0;b<256;b++){const eq=b<minB?0:Math.min(255*s,Math.max(0,(cdf[b]-cmin)*scale));histLut[b]=Math.round(b*keep+eq);}
+  }
+  gl.bindTexture(gl.TEXTURE_2D,histLutTexture);
+  const lutRGBA=new Uint8Array(256*4);
+  for(let i=0;i<256;i++){lutRGBA[i*4]=histLut[i];lutRGBA[i*4+1]=histLut[i];lutRGBA[i*4+2]=histLut[i];lutRGBA[i*4+3]=255;}
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,lutRGBA);
+}
+function renderFrame(){
+  if(!outputReady||!captureSource())return;
+  const t0=performance.now();
+  gl.bindTexture(gl.TEXTURE_2D,sourceTexture);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,workCanvas);
+  if(sourceType==="video"||sourceType==="live")currentHistKey="";
+  buildHistogramLut();
+  const p=mainProgram;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,currentW,currentH);gl.useProgram(p);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sourceTexture);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,histLutTexture);
+  const u=(name)=>gl.getUniformLocation(p,name);
+  gl.uniform1i(u("uSource"),0);gl.uniform1i(u("uHistLut"),1);
+  gl.uniform2f(u("uTexel"),1/currentW,1/currentH);
+  gl.uniform1f(u("uGain"),Number(state.gain));
+  gl.uniform1f(u("uSatWeight"),Number(state.satWeight));
+  gl.uniform1f(u("uAxis45Weight"),Number(state.axis45Weight));
+  gl.uniform1f(u("uThresh"),Number(state.thresh));
+  gl.uniform1f(u("uLevels"),Number(state.levels));
+  gl.uniform1f(u("uBright"),Number(state.outBright));
+  gl.uniform1f(u("uOutSat"),Number(state.outSat));
+  gl.uniform1f(u("uMono"),state.colorMode==="mono"?1:0);
+  gl.uniform1f(u("uApplyHist"),state.histNormMode!=="none"&&Number(state.histNormStrength)>0?1:0);
+  gl.uniform1f(u("uHistStrength"),Number(state.histNormStrength));
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  const ms=performance.now()-t0;lastRenderMs=ms;
+  if(sourceType==="video"||sourceType==="live"){
+    const now=performance.now(),dt=lastTick?now-lastTick:ms;lastTick=now;
+    const inst=1000/Math.max(1,dt);fps=fps?fps*.82+inst*.18:inst;
+  }
+  const prefix=statusBar.textContent.split(" | ")[0];
+  statusBar.textContent=`${prefix} | GPU ${currentW}×${currentH}px | ${ms.toFixed(1)}ms${sourceType==="video"||sourceType==="live"?` (${fps.toFixed(1)}fps)`:""}`;
+}
+function startLoop(){
+  cancelAnimationFrame(rafId);lastVideoTime=-1;
+  const tick=()=>{
+    if(sourceType==="video"||sourceType==="live"){
+      if(videoEl.readyState>=2 && videoEl.currentTime!==lastVideoTime){
+        lastVideoTime=videoEl.currentTime;renderFrame();
+      }
+      rafId=requestAnimationFrame(tick);
+    }else renderFrame();
+  };
+  rafId=requestAnimationFrame(tick);
+}
+function stopStream(){
+  const s=videoEl.srcObject;if(s&&s.getTracks)s.getTracks().forEach(t=>t.stop());
+  videoEl.srcObject=null;videoEl.pause();
+  $("cameraBtn").classList.remove("active");$("screenBtn").classList.remove("active");
+}
+function loadDefaultSample(){
+  stopStream();cancelAnimationFrame(rafId);sourceType="sample";
+  const w=targetWidth(1280),h=Math.round(w*.5625);
+  workCanvas.width=w;workCanvas.height=h;workCtx.fillStyle="#172030";workCtx.fillRect(0,0,w,h);
+  workCtx.fillStyle="#38bdf8";workCtx.beginPath();workCtx.arc(w*.34,h*.5,h*.24,0,Math.PI*2);workCtx.fill();
+  workCtx.fillStyle="#f472b6";workCtx.fillRect(w*.55,h*.26,w*.24,h*.48);
+  statusBar.textContent="サンプル表示中（WebGL2 GPU処理）";renderFrame();
+}
+function parseYouTubeId(raw){
+  const s=(raw||"").trim(),patterns=[/(?:youtube\.com\/watch\?.*v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/,/^([A-Za-z0-9_-]{11})$/];
+  for(const re of patterns){const m=s.match(re);if(m)return m[1];}return null;
+}
+$("loadYtBtn").addEventListener("click",()=>{
+  const vid=parseYouTubeId($("ytUrlInput").value);if(!vid){statusBar.textContent="有効なYouTube URLまたは動画IDを入力してください";return;}
+  ytIframe.src=`https://www.youtube.com/embed/${vid}?rel=0`;ytFrameWrap.classList.add("active");
+  statusBar.textContent=`YouTube再生中（ID: ${vid}）｜画面共有でこのタブを選択してください`;
+});
+$("closeYtBtn").addEventListener("click",()=>{ytIframe.src="";ytFrameWrap.classList.remove("active");statusBar.textContent="YouTubeプレイヤーを閉じました";});
+const boundKeys=["colorMode","thresh","gain","levels","satWeight","axis45Weight","outBright","outSat","resAutoMode","res","histNormMode","histNormStrength"];
+function fmtVal(k,v){const n=Number(v);if(["satWeight","axis45Weight","outSat","histNormStrength"].includes(k))return n.toFixed(2);if(k==="gain")return n.toFixed(1);return String(Math.round(n));}
+function syncUI(){for(const k of boundKeys){const c=$(k),n=$(k+"Num");if(c)c.value=String(state[k]);if(n&&document.activeElement!==n)n.value=fmtVal(k,state[k]);}}
+for(const key of boundKeys){
+  const ctrl=$(key),num=$(key+"Num");
+  if(ctrl)ctrl.addEventListener("input",()=>{state[key]=ctrl.value;syncUI();currentHistKey="";if(sourceType==="image"||sourceType==="sample")renderFrame();});
+  if(num)num.addEventListener("change",()=>{const v=Number(num.value);if(!Number.isFinite(v)){syncUI();return;}const min=Number(ctrl.min),max=Number(ctrl.max);state[key]=String(Math.max(min,Math.min(max,v)));syncUI();currentHistKey="";if(sourceType==="image"||sourceType==="sample")renderFrame();});
+}
+$("restoreBestBtn").addEventListener("click",()=>{Object.assign(state,BEST_PRESET);currentHistKey="";syncUI();presetStatus.textContent="bestプリセットに戻しました";if(sourceType==="image"||sourceType==="sample")renderFrame();});
+$("exportBestJsonBtn").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify({app:"best_studio_webgl2",version:8,exportedAt:new Date().toISOString(),settings:{...state}},null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="best.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  presetStatus.textContent="best.json を書き出しました";
+});
+$("fileInput").addEventListener("change",e=>{
+  const file=e.target.files[0];if(!file)return;panoramaActive=false;stopStream();cancelAnimationFrame(rafId);
+  const url=URL.createObjectURL(file);
+  if(file.type.startsWith("video/")){
+    sourceType="video";videoEl.src=url;
+    videoEl.play().then(()=>{statusBar.textContent=`動画再生中：${file.name}`;startLoop();}).catch(()=>statusBar.textContent="動画の再生を開始できませんでした");
+  }else{
+    sourceType="image";const img=new Image();img.onload=()=>{staticImage=img;statusBar.textContent=`画像表示中：${file.name}`;currentHistKey="";renderFrame();};img.src=url;
+  }
+});
+async function startLive(getter,btnId,label,errLabel){
+  if(!navigator.mediaDevices||!navigator.mediaDevices[getter]){statusBar.textContent=`この環境では${errLabel}が利用できません`;return;}
+  try{stopStream();const stream=await navigator.mediaDevices[getter]({video:true,audio:false});videoEl.removeAttribute("src");videoEl.srcObject=stream;await videoEl.play();sourceType="live";$(btnId).classList.add("active");statusBar.textContent=label;startLoop();}
+  catch(err){statusBar.textContent=`${errLabel}エラー：${err.message||"権限を確認してください"}`;}
+}
+$("cameraBtn").addEventListener("click",()=>startLive("getUserMedia","cameraBtn","ライブカメラ GPU処理中","カメラ"));
+$("screenBtn").addEventListener("click",()=>startLive("getDisplayMedia","screenBtn","画面共有 GPU処理中","画面共有"));
+$("stopLiveBtn").addEventListener("click",()=>{cancelAnimationFrame(rafId);loadDefaultSample();});
+$("downloadBtn").addEventListener("click",()=>{const a=document.createElement("a");a.download=`best_studio_${canvas.width}x${canvas.height}.png`;a.href=canvas.toDataURL("image/png");a.click();});
+
+function startRecording(){
+  if(!canvas.captureStream||!window.MediaRecorder){
+    statusBar.textContent="このブラウザはCanvas録画に対応していません";return;
+  }
+  if(mediaRecorder&&mediaRecorder.state==="recording")return;
+  try{
+    const fpsTarget=60;
+    recordingStream=canvas.captureStream(fpsTarget);
+    const mimeTypes=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+    const mimeType=mimeTypes.find(t=>MediaRecorder.isTypeSupported(t))||"";
+    mediaRecorder=new MediaRecorder(recordingStream,mimeType?{mimeType}:undefined);
+    recordedChunks=[];
+    mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
+    mediaRecorder.onstop=()=>{
+      const type=mediaRecorder.mimeType||"video/webm";
+      const blob=new Blob(recordedChunks,{type});
+      const url=URL.createObjectURL(blob),a=document.createElement("a");
+      a.href=url;a.download=`BEST_Studio_${new Date().toISOString().replace(/[:.]/g,"-")}.webm`;
+      a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+      recordingStream&&recordingStream.getTracks().forEach(t=>t.stop());
+      recordingStream=null;recordedChunks=[];
+      $("recordBtn").disabled=false;$("stopRecordBtn").disabled=true;
+      $("recordBtn").classList.remove("recording");$("recordBtn").textContent="● 録画開始";
+      statusBar.textContent="録画を保存しました（WebM）";
+    };
+    mediaRecorder.start(1000);
+    recordStartedAt=performance.now();
+    $("recordBtn").disabled=true;$("stopRecordBtn").disabled=false;
+    $("recordBtn").classList.add("recording");$("recordBtn").textContent="● 録画中";
+    statusBar.textContent="録画中：加工後の2D出力をWebMで記録しています";
+  }catch(err){statusBar.textContent=`録画開始エラー：${err.message}`;}
+}
+function stopRecording(){
+  if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();
+}
+$("recordBtn").addEventListener("click",startRecording);
+$("stopRecordBtn").addEventListener("click",stopRecording);
+
+try{initGL();initPanoramaGL();setupPanoramaControls();syncUI();loadDefaultSample();}
+catch(err){statusBar.textContent=`WebGL初期化エラー：${err.message}`;console.error(err);}
+</script>
+</body>
+</html>
