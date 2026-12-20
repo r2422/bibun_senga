@@ -47,8 +47,6 @@ canvas{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;backg
 .yt-frame-wrap iframe{width:100%;flex:1;border:none;border-radius:4px;background:#000}
 .yt-note{font-size:10px;color:var(--muted);line-height:1.35}
 .status-bar{font-size:11px;color:var(--muted);text-align:center;width:100%}
-.extra-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.tool-note{font-size:10px;color:var(--muted);line-height:1.4}
 .recording{color:#f87171!important;border-color:#f87171!important}
 video{display:none}
 @media(max-width:860px){.workspace{grid-template-columns:1fr;min-height:auto}.controls,.canvas-area{max-height:none}canvas{max-height:60vh}}
@@ -102,8 +100,14 @@ video{display:none}
         <div class="field-row"><span>色のありなし</span></div>
         <select id="colorMode">
           <option value="color" selected>あり（カラー減色＋線画）</option>
+          <option value="monoPosterLine">線画＋モノトーン減色</option>
           <option value="mono">なし（モノクロ線画）</option>
         </select>
+      </div>
+      <div class="field">
+        <div class="field-row"><span>モノトーン減色ブレンド</span><div class="field-val-wrap"><input type="number" class="num-input" id="monoPosterMixNum" min="0" max="1" step="0.05" value="0.65" /></div></div>
+        <input type="range" id="monoPosterMix" min="0" max="1" step="0.05" value="0.65" />
+        <div class="hint">「線画＋モノトーン減色」モード時にモノクロ減色階調と線画を合成する割合です。</div>
       </div>
       <div class="field">
         <div class="field-row"><span>線のしきい値（二値化）</span><div class="field-val-wrap"><input type="number" class="num-input" id="threshNum" min="0" max="255" step="1" value="230" /></div></div>
@@ -186,6 +190,7 @@ const BEST_PRESET = {
   compositeMethod:"multiply", axis45Mode:"diag", axis45Weight:"0.5",
   blur:"0", gain:"1", thresh:"230", levels:"20", smooth:"0",
   sketchBlur:"1", sketchStrength:"0", deblock:"0", colorMode:"color",
+  monoPosterMix:"0.65",
   outBright:"25", outSat:"1.25", histNormMode:"percentile",
   histNormStrength:"0.5"
 };
@@ -202,15 +207,13 @@ let sourceType = "sample", staticImage = null, rafId = null;
 let lastVideoTime = -1, lastTick = 0, fps = 0, lastRenderMs = 0;
 let gl, mainProgram, histProgram, sourceTexture, histTexture, histFbo;
 let histPixels = null, histLut = new Uint8Array(256), histLutTexture;
-let currentW = 0, currentH = 0, currentHistKey = "", currentPosterLevels = -1;
-let posterLut = new Uint8Array(256), posterTexture;
+let currentW = 0, currentH = 0, currentHistKey = "";
 let outputReady = false;
 let panoramaImage = null, panoramaActive = false;
 let panoGL = null, panoProgram = null, panoTexture = null;
 let panoYaw = 0, panoPitch = 0, panoFov = 1.15;
 let panoDragging = false, panoLastX = 0, panoLastY = 0;
 let mediaRecorder = null, recordedChunks = [], recordingStream = null;
-let recordStartedAt = 0, recordTimer = null;
 
 function shader(type, source) {
   const s = gl.createShader(type);
@@ -248,10 +251,14 @@ uniform sampler2D uSource;
 uniform sampler2D uHistLut;
 uniform vec2 uTexel;
 uniform float uGain, uSatWeight, uAxis45Weight, uThresh;
-uniform float uLevels, uBright, uOutSat, uMono, uApplyHist, uHistStrength;
+uniform float uLevels, uBright, uOutSat, uRenderMode, uMonoPosterMix, uApplyHist;
 in vec2 vUv; out vec4 fragColor;
 float lum(vec3 c){return dot(c,vec3(0.299,0.587,0.114));}
 float sat(vec3 c){float hi=max(c.r,max(c.g,c.b));float lo=min(c.r,min(c.g,c.b));return hi>0.0?(hi-lo)/hi:0.0;}
+float posterizeScalar(float v, float levels){
+  float stepSize=255.0/max(1.0,levels-1.0);
+  return clamp(floor(v*255.0/stepSize+0.5)*stepSize/255.0,0.0,1.0);
+}
 vec3 corrected(vec2 uv){
   vec3 c=texture(uSource,uv).rgb;
   if(uApplyHist>0.5){
@@ -298,8 +305,26 @@ void main(){
     sMag=max(sMag*(1.0-uAxis45Weight*0.4),sMixed);
   }
   float edge=sqrt(lMag*lMag+pow(sMag*(0.5+uSatWeight),2.0))*255.0;
-  bool isLine=edge>max(0.0,255.0-uThresh);
-  if(uMono>0.5 || isLine){
+  float thresholdVal=max(0.0,255.0-uThresh);
+  bool isLine=edge>thresholdVal;
+
+  // 0: color poster + line, 1: mono line only, 2: mono poster + line
+  if(uRenderMode>1.5){
+    vec3 c=corrected(vUv);
+    float monoPoster=posterizeScalar(lum(c),uLevels);
+    monoPoster=clamp((monoPoster-0.5)*uOutSat+0.5+uBright/255.0,0.0,1.0);
+    float lineStrength=clamp((edge-thresholdVal)/max(16.0,255.0-thresholdVal*0.5),0.0,1.0);
+    float lineInk=isLine?clamp(mix(0.35,0.0,lineStrength)+uBright/510.0,0.0,1.0):1.0;
+    float combined=mix(monoPoster,min(monoPoster,lineInk),uMonoPosterMix);
+    if(isLine){
+      float inkTone=clamp(uBright/255.0,0.0,0.35);
+      combined=mix(combined,inkTone,uMonoPosterMix*0.85+0.15);
+    }
+    fragColor=vec4(vec3(clamp(combined,0.0,1.0)),1.0);
+    return;
+  }
+
+  if(uRenderMode>0.5 || isLine){
     float v=clamp((isLine?uBright:uBright+255.0)/255.0,0.0,1.0);
     fragColor=vec4(vec3(v),1.0); return;
   }
@@ -331,7 +356,6 @@ function initGL(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   histFbo=gl.createFramebuffer();
-  posterTexture=makeTexture();
   outputReady=true;
 }
 function makeTexture(){
@@ -376,8 +400,6 @@ function captureSource(){
 const workCanvas=document.createElement("canvas");
 const workCtx=workCanvas.getContext("2d",{alpha:false});
 
-// 360° panorama renderer. The equirectangular image is sampled as the inside
-// surface of a virtual sphere; the result is rendered to a normal 2D canvas.
 function initPanoramaGL(){
   const pc=$("panoramaCanvas");
   panoGL=pc.getContext("webgl2",{alpha:false,antialias:false,preserveDrawingBuffer:true});
@@ -513,6 +535,11 @@ function buildHistogramLut(){
   for(let i=0;i<256;i++){lutRGBA[i*4]=histLut[i];lutRGBA[i*4+1]=histLut[i];lutRGBA[i*4+2]=histLut[i];lutRGBA[i*4+3]=255;}
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,lutRGBA);
 }
+function getRenderModeValue(){
+  if(state.colorMode==="monoPosterLine")return 2;
+  if(state.colorMode==="mono")return 1;
+  return 0;
+}
 function renderFrame(){
   if(!outputReady||!captureSource())return;
   const t0=performance.now();
@@ -534,11 +561,11 @@ function renderFrame(){
   gl.uniform1f(u("uLevels"),Number(state.levels));
   gl.uniform1f(u("uBright"),Number(state.outBright));
   gl.uniform1f(u("uOutSat"),Number(state.outSat));
-  gl.uniform1f(u("uMono"),state.colorMode==="mono"?1:0);
+  gl.uniform1f(u("uRenderMode"),getRenderModeValue());
+  gl.uniform1f(u("uMonoPosterMix"),Number(state.monoPosterMix));
   gl.uniform1f(u("uApplyHist"),state.histNormMode!=="none"&&Number(state.histNormStrength)>0?1:0);
-  gl.uniform1f(u("uHistStrength"),Number(state.histNormStrength));
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  const ms=performance.now()-t0;lastRenderMs=ms;
+  const ms=performance.now()-t0;
   if(sourceType==="video"||sourceType==="live"){
     const now=performance.now(),dt=lastTick?now-lastTick:ms;lastTick=now;
     const inst=1000/Math.max(1,dt);fps=fps?fps*.82+inst*.18:inst;
@@ -581,17 +608,17 @@ $("loadYtBtn").addEventListener("click",()=>{
   statusBar.textContent=`YouTube再生中（ID: ${vid}）｜画面共有でこのタブを選択してください`;
 });
 $("closeYtBtn").addEventListener("click",()=>{ytIframe.src="";ytFrameWrap.classList.remove("active");statusBar.textContent="YouTubeプレイヤーを閉じました";});
-const boundKeys=["colorMode","thresh","gain","levels","satWeight","axis45Weight","outBright","outSat","resAutoMode","res","histNormMode","histNormStrength"];
-function fmtVal(k,v){const n=Number(v);if(["satWeight","axis45Weight","outSat","histNormStrength"].includes(k))return n.toFixed(2);if(k==="gain")return n.toFixed(1);return String(Math.round(n));}
+const boundKeys=["colorMode","monoPosterMix","thresh","gain","levels","satWeight","axis45Weight","outBright","outSat","resAutoMode","res","histNormMode","histNormStrength"];
+function fmtVal(k,v){const n=Number(v);if(["monoPosterMix","satWeight","axis45Weight","outSat","histNormStrength"].includes(k))return n.toFixed(2);if(k==="gain")return n.toFixed(1);return String(Math.round(n));}
 function syncUI(){for(const k of boundKeys){const c=$(k),n=$(k+"Num");if(c)c.value=String(state[k]);if(n&&document.activeElement!==n)n.value=fmtVal(k,state[k]);}}
 for(const key of boundKeys){
   const ctrl=$(key),num=$(key+"Num");
-  if(ctrl)ctrl.addEventListener("input",()=>{state[key]=ctrl.value;syncUI();currentHistKey="";if(sourceType==="image"||sourceType==="sample")renderFrame();});
-  if(num)num.addEventListener("change",()=>{const v=Number(num.value);if(!Number.isFinite(v)){syncUI();return;}const min=Number(ctrl.min),max=Number(ctrl.max);state[key]=String(Math.max(min,Math.min(max,v)));syncUI();currentHistKey="";if(sourceType==="image"||sourceType==="sample")renderFrame();});
+  if(ctrl)ctrl.addEventListener("input",()=>{state[key]=ctrl.value;syncUI();currentHistKey="";if(sourceType==="image"||sourceType==="sample"||sourceType==="panorama")renderFrame();});
+  if(num)num.addEventListener("change",()=>{const v=Number(num.value);if(!Number.isFinite(v)){syncUI();return;}const min=Number(ctrl.min),max=Number(ctrl.max);state[key]=String(Math.max(min,Math.min(max,v)));syncUI();currentHistKey="";if(sourceType==="image"||sourceType==="sample"||sourceType==="panorama")renderFrame();});
 }
-$("restoreBestBtn").addEventListener("click",()=>{Object.assign(state,BEST_PRESET);currentHistKey="";syncUI();presetStatus.textContent="bestプリセットに戻しました";if(sourceType==="image"||sourceType==="sample")renderFrame();});
+$("restoreBestBtn").addEventListener("click",()=>{Object.assign(state,BEST_PRESET);currentHistKey="";syncUI();presetStatus.textContent="bestプリセットに戻しました";if(sourceType==="image"||sourceType==="sample"||sourceType==="panorama")renderFrame();});
 $("exportBestJsonBtn").addEventListener("click",()=>{
-  const blob=new Blob([JSON.stringify({app:"best_studio_webgl2",version:8,exportedAt:new Date().toISOString(),settings:{...state}},null,2)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({app:"best_studio_webgl2",version:9,exportedAt:new Date().toISOString(),settings:{...state}},null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="best.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   presetStatus.textContent="best.json を書き出しました";
 });
@@ -641,7 +668,6 @@ function startRecording(){
       statusBar.textContent="録画を保存しました（WebM）";
     };
     mediaRecorder.start(1000);
-    recordStartedAt=performance.now();
     $("recordBtn").disabled=true;$("stopRecordBtn").disabled=false;
     $("recordBtn").classList.add("recording");$("recordBtn").textContent="● 録画中";
     statusBar.textContent="録画中：加工後の2D出力をWebMで記録しています";
