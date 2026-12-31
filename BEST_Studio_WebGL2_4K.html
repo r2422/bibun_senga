@@ -3287,25 +3287,33 @@ void main(){
           auto = true;
         const draw = () => {
           world.style.transform = `translate(${x}px,${y}px) scale(${k})`;
+          const m = stage.querySelector(".mirror canvas");
+          if (m) m.style.transform = world.style.transform;
           zoom.children[1].textContent = Math.round(k * 100) + "%";
         };
         const fit = () => {
           auto = true;
           const w = world.offsetWidth,
             h = world.offsetHeight,
-            W = stage.clientWidth,
-            H = stage.clientHeight - dock.offsetHeight - 50;
+            [pw, ph] = pane(),
+            W = pw,
+            H = ph - dock.offsetHeight - 50;
           if (!w || !h || H <= 0) return;
           k = Math.min((W - 32) / w, H / h);
           x = (W - w * k) / 2;
           y = 40 + (H - h * k) / 2;
           draw();
         };
-        const at = (
-          n,
-          px = stage.clientWidth / 2,
-          py = stage.clientHeight / 2,
-        ) => {
+        const pane = () => {
+          const w = stage.clientWidth,
+            h = stage.clientHeight;
+          if (!stage.classList.contains("dual")) return [w, h];
+          return stage.classList.contains("rows") ? [w, h / 2] : [w / 2, h];
+        };
+        const at = (n, px, py) => {
+          const [pw, ph] = pane();
+          px = px === undefined ? pw / 2 : px % (pw + 0.001);
+          py = py === undefined ? ph / 2 : py % (ph + 0.001);
           n = Math.max(0.02, Math.min(32, n));
           x = px - ((px - x) * n) / k;
           y = py - ((py - y) * n) / k;
@@ -3915,7 +3923,7 @@ void main(){
           panoramaActive &&
           e.target !== canvas &&
           e.target.closest &&
-          e.target.closest(".world figure");
+          e.target.closest(".world figure,.mirror");
         const redraw = () => {
           renderPanorama();
           renderFrame();
@@ -4044,6 +4052,433 @@ void main(){
           set(root.dataset.theme !== "dark");
         };
         document.querySelector(".header-actions").append(b);
+      })();
+    </script>
+    <style>
+      .mirror {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 50%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 2;
+        border-right: 4px solid var(--ink);
+        background: var(--panel-2);
+      }
+      .mirror canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+        max-width: none;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+      }
+      .mirror span {
+        position: absolute;
+        left: 8px;
+        bottom: 8px;
+        padding: 2px 10px;
+        background: var(--yellow);
+        color: #111a45;
+        font-weight: 800;
+        font-size: 12px;
+        border-radius: 8px;
+      }
+      .stage-wrap.dual .world {
+        left: 50%;
+      }
+      .stage-wrap.dual.rows .mirror {
+        width: 100%;
+        height: 50%;
+        border-right: 0;
+        border-bottom: 4px solid var(--ink);
+      }
+      .stage-wrap.dual.rows .world {
+        left: 0;
+        top: 50%;
+      }
+      .mirror span {
+        bottom: auto;
+        top: 40px;
+      }
+    </style>
+    <script>
+      // 画面分割：片方に元画像、もう片方に編集中の画像（表示位置と倍率は連動）
+      (() => {
+        const stage = document.querySelector(".stage-wrap"),
+          world = stage.querySelector(".world"),
+          bar = document.querySelector(".canvas-area .bar");
+        const box = document.createElement("div");
+        box.className = "mirror";
+        box.hidden = true;
+        box.innerHTML = "<canvas></canvas><span>元画像</span>";
+        stage.append(box);
+        const m = box.firstChild;
+        const copy = () => {
+          if (box.hidden) return;
+          if (m.width !== workCanvas.width || m.height !== workCanvas.height) {
+            m.width = workCanvas.width;
+            m.height = workCanvas.height;
+          }
+          const x = m.getContext("2d");
+          x.clearRect(0, 0, m.width, m.height);
+          x.drawImage(workCanvas, 0, 0);
+        };
+        const render = renderFrame;
+        renderFrame = () => {
+          render();
+          copy();
+        };
+        const fit = () => bar.querySelector('[data-z="fit"]').click();
+        const orient = () =>
+          stage.classList.toggle(
+            "rows",
+            stage.clientHeight > stage.clientWidth,
+          );
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "◫ 画面分割";
+        btn.setAttribute("aria-pressed", "false");
+        btn.onclick = () => {
+          const on = box.hidden;
+          box.hidden = !on;
+          stage.classList.toggle("dual", on);
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-pressed", on);
+          if (on) {
+            orient();
+            if (world.dataset.src === "orig")
+              bar.querySelector('[data-src="png"]').click();
+            if (world.dataset.layer === "all")
+              bar.querySelector('[data-layer="both"]').click();
+            renderFrame();
+          }
+          setTimeout(fit, 100);
+        };
+        new ResizeObserver(() => {
+          orient();
+          fit();
+        }).observe(stage);
+        bar.querySelector(".full-btn").before(btn);
+      })();
+    </script>
+    <style>
+      /* 入力欄：くぼんだ角形＋下線。ボタン：浮き上がった丸形 */
+      .controls .num-input,
+      .controls .num-input:focus {
+        border: 0;
+        border-bottom: 3px solid var(--blue);
+        border-radius: 4px 4px 0 0;
+        background: #e3e8f7;
+        box-shadow: inset 0 2px 4px #17245c33;
+        color: var(--ink);
+        cursor: text;
+        height: 32px;
+      }
+      .controls .num-input:focus {
+        border-bottom-color: var(--pink);
+        outline: 2px solid var(--pink);
+        outline-offset: 1px;
+      }
+      .controls input[type="color"] {
+        border-radius: 4px;
+        box-shadow: inset 0 2px 4px #17245c33;
+        cursor: pointer;
+      }
+      .controls input[type="file"] {
+        display: block;
+        width: 100%;
+        font-size: 11px;
+        background: #e3e8f7;
+        border-bottom: 3px solid var(--blue);
+        padding: 4px;
+      }
+      .controls .seg button,
+      .controls .mul button,
+      .controls .slide button {
+        border-radius: 999px;
+        box-shadow: 0 3px 0 var(--ink);
+      }
+      .controls .seg,
+      .controls .mul {
+        row-gap: 8px;
+        margin-bottom: 5px;
+      }
+      .controls .seg button.active,
+      .controls .seg button:active {
+        transform: translateY(3px);
+        box-shadow: none;
+      }
+      [data-theme="dark"] .controls :is(.num-input, input[type="file"]) {
+        background: #0b0f1f;
+        color: var(--text);
+        box-shadow: inset 0 2px 5px #000a;
+      }
+      [data-theme="dark"] .controls .num-input {
+        border-bottom-color: #9ccaff;
+      }
+    </style>
+    <style>
+      html[data-theme] {
+        --bg: #fff;
+        --canvas: #f5f5f5;
+        --line: #e6e6e6;
+        --field: #f2f2f2;
+        --tx: #1e1e1e;
+        --sub: #757575;
+        --pri: #0d99ff;
+        --ink: var(--line);
+        --text: var(--tx);
+        --muted: var(--sub);
+        --accent: var(--pri);
+        --panel-2: var(--bg);
+        --yellow: var(--field);
+        --pink: var(--pri);
+      }
+      html[data-theme="dark"] {
+        --bg: #2c2c2c;
+        --canvas: #1e1e1e;
+        --line: #444;
+        --field: #383838;
+        --tx: #fff;
+        --sub: #b3b3b3;
+      }
+      html[data-theme] body {
+        background: var(--canvas);
+        color: var(--tx);
+        font:
+          11px/1.4 Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Hiragino Sans",
+          "Yu Gothic UI",
+          sans-serif;
+      }
+      html[data-theme] header {
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+        padding: 6px 10px;
+      }
+      html[data-theme] header h1 {
+        font:
+          600 13px Inter,
+          sans-serif;
+        color: var(--tx);
+        background: none;
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+      }
+      html[data-theme] .badge {
+        display: none;
+      }
+      html[data-theme] :is(button, .file-label, .export summary) {
+        background: transparent !important;
+        color: var(--tx) !important;
+        border: 1px solid var(--line) !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+        transform: none !important;
+        font:
+          500 11px Inter,
+          sans-serif !important;
+        min-height: 28px;
+        padding: 4px 9px;
+      }
+      html[data-theme] :is(button, .file-label):hover {
+        background: var(--field) !important;
+      }
+      html[data-theme] :is(.export summary, button.primary) {
+        background: var(--pri) !important;
+        color: #fff !important;
+        border-color: var(--pri) !important;
+      }
+      html[data-theme] :is(button, select, input, summary):focus-visible {
+        outline: 2px solid var(--pri) !important;
+      }
+      html[data-theme] .header-actions {
+        flex: 1;
+        justify-content: flex-end;
+        gap: 4px;
+      }
+      html[data-theme] .header-actions .export {
+        order: 9;
+      }
+      html[data-theme] .header-actions .grp {
+        border: 0;
+        border-right: 1px solid var(--line);
+        border-radius: 0;
+        background: none;
+        padding: 0 6px;
+        gap: 2px;
+      }
+      html[data-theme] .header-actions .grp :is(button, .file-label) {
+        border-color: transparent !important;
+      }
+      html[data-theme] .export > div {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: 0 6px 24px #0003;
+      }
+      html[data-theme] .workspace {
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 0;
+        padding: 0;
+      }
+      html[data-theme] :is(.controls, .canvas-area) {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        max-height: none;
+      }
+      html[data-theme] .controls {
+        order: 2;
+        background: var(--bg);
+        border-left: 1px solid var(--line);
+        padding: 0 12px 12px;
+        gap: 0;
+      }
+      html[data-theme] .canvas-area {
+        background: var(--canvas);
+      }
+      html[data-theme] .section {
+        border-top: 1px solid var(--line);
+        padding: 10px 0;
+        margin: 0 -12px;
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      html[data-theme] .section-title {
+        display: block;
+        font:
+          600 11px Inter,
+          sans-serif;
+        background: none;
+        color: var(--tx);
+        border: 0;
+        padding: 0;
+      }
+      html[data-theme] .panel-head {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        flex: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--bg);
+        margin: 0 -12px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--line);
+        font-weight: 600;
+      }
+      html[data-theme] .controls .num-input {
+        background: var(--field) !important;
+        border: 1px solid transparent !important;
+        border-radius: 5px !important;
+        box-shadow: none !important;
+        color: var(--tx) !important;
+        height: 28px;
+        font:
+          11px Inter,
+          sans-serif;
+      }
+      html[data-theme] .controls .num-input:is(:hover, :focus) {
+        border-color: var(--pri) !important;
+      }
+      html[data-theme] .controls .seg {
+        background: var(--field);
+        border-radius: 6px;
+        padding: 2px;
+        gap: 2px;
+        row-gap: 2px;
+      }
+      html[data-theme] .controls .seg button {
+        border-color: transparent !important;
+        min-height: 24px;
+        padding: 2px 6px;
+      }
+      html[data-theme] .controls .seg button.active {
+        background: var(--bg) !important;
+        border-color: var(--line) !important;
+      }
+      html[data-theme] .slide button {
+        min-width: 24px;
+        height: 24px;
+        min-height: 24px;
+        padding: 0;
+        border-color: transparent !important;
+      }
+      html[data-theme] input[type="range"] {
+        height: 20px;
+        accent-color: var(--pri);
+      }
+      html[data-theme] .dock .grp {
+        background: var(--bg);
+        color: var(--tx);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: 0 2px 10px #0002;
+      }
+      html[data-theme] .bar .grp button {
+        border-color: transparent !important;
+        margin: 0;
+        border-radius: 6px !important;
+      }
+      html[data-theme]
+        :is(.bar .grp, .header-actions)
+        button:is(.active, [aria-pressed="true"].active) {
+        background: var(--pri) !important;
+        color: #fff !important;
+      }
+      html[data-theme] .canvas-area .status-bar {
+        background: none;
+        border: 0;
+        color: var(--sub);
+        font-weight: 400;
+      }
+      html[data-theme] .canvas-area .status-bar::before {
+        display: none;
+      }
+      html[data-theme] :is(.world figcaption, .mirror span) {
+        background: var(--pri);
+        color: #fff;
+        font-weight: 600;
+      }
+      html[data-theme] .mirror {
+        background: var(--canvas);
+        border-color: var(--line);
+        border-width: 0 1px 0 0;
+      }
+      @media (max-width: 860px) {
+        html[data-theme] .workspace {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        html[data-theme] .controls {
+          border-left: 0;
+        }
+        html[data-theme] .panel-head {
+          position: static;
+        }
+      }
+    </style>
+    <script>
+      (() => {
+        const controls = document.querySelector(".controls"),
+          reset = $("restoreBestBtn"),
+          old = reset.closest(".section");
+        const head = document.createElement("div");
+        head.className = "panel-head";
+        head.innerHTML = "<span>プロパティ</span>";
+        reset.textContent = "↺ bestに戻す";
+        reset.title = "プリセット「best」の設定に戻す";
+        head.append(reset);
+        controls.prepend(head);
+        old.hidden = true;
       })();
     </script>
   </body>
