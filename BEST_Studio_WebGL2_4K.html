@@ -439,7 +439,7 @@ function captureSource(){
   else return false;
   let nw=source.videoWidth||source.naturalWidth||source.width||1280;
   let nh=source.videoHeight||source.naturalHeight||source.height||720;
-  const [a,b,c,d]=orient,swap=a===0;
+  const [a,b,c,d]=sourceType==="panorama"?[1,0,0,1]:orient,swap=a===0;
   if(swap)[nw,nh]=[nh,nw];
   const [w,h]=frameSize(nw,nh);
   if(workCanvas.width!==w||workCanvas.height!==h){workCanvas.width=w;workCanvas.height=h;}
@@ -467,6 +467,7 @@ function initPanoramaGL(){
   uniform sampler2D uPanorama;
   uniform vec2 uResolution;
   uniform float uYaw,uPitch,uFov;
+  uniform mat3 uSphere;
   in vec2 vUv;out vec4 fragColor;
   const float PI=3.141592653589793;
   void main(){
@@ -477,6 +478,7 @@ function initPanoramaGL(){
     float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);
     d=vec3(cy*d.x+sy*d.z,d.y,-sy*d.x+cy*d.z);
     d=vec3(d.x,cp*d.y-sp*d.z,sp*d.y+cp*d.z);
+    d=uSphere*d;
     float longitude=atan(d.x,d.z);
     float latitude=asin(clamp(d.y,-1.0,1.0));
     vec2 uv=vec2(longitude/(2.0*PI)+0.5,0.5-latitude/PI);
@@ -502,6 +504,16 @@ function initPanoramaGL(){
   panoGL.texParameteri(panoGL.TEXTURE_2D,panoGL.TEXTURE_WRAP_S,panoGL.REPEAT);
   panoGL.texParameteri(panoGL.TEXTURE_2D,panoGL.TEXTURE_WRAP_T,panoGL.CLAMP_TO_EDGE);
 }
+const IDENT3=[1,0,0,0,1,0,0,0,1];
+let sphere=IDENT3.slice(); // 球体の向き（行優先の3×3行列）
+const mul3=(m,n)=>m.map((_,i)=>{const r=i-i%3,c=i%3;return m[r]*n[c]+m[r+1]*n[c+3]+m[r+2]*n[c+6];});
+const tr3=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]];
+// 今見えている画面を基準に球体を回転・反転する
+function turnSphere([p,q,r,t]){
+  const cy=Math.cos(panoYaw),sy=Math.sin(panoYaw),cp=Math.cos(panoPitch),sp=Math.sin(panoPitch);
+  const view=mul3([1,0,0,0,cp,-sp,0,sp,cp],[cy,0,sy,0,1,0,-sy,0,cy]);
+  sphere=mul3(sphere,mul3(view,mul3(tr3([p,q,0,r,t,0,0,0,1]),tr3(view))));
+}
 function renderPanorama(){
   if(!panoramaImage||!panoGL)return;
   const pc=$("panoramaCanvas");
@@ -516,6 +528,7 @@ function renderPanorama(){
   panoGL.uniform1f(panoGL.getUniformLocation(panoProgram,"uYaw"),panoYaw);
   panoGL.uniform1f(panoGL.getUniformLocation(panoProgram,"uPitch"),panoPitch);
   panoGL.uniform1f(panoGL.getUniformLocation(panoProgram,"uFov"),panoFov);
+  panoGL.uniformMatrix3fv(panoGL.getUniformLocation(panoProgram,"uSphere"),true,sphere);
   panoGL.drawArrays(panoGL.TRIANGLE_STRIP,0,4);
 }
 function loadPanorama(file){
@@ -880,12 +893,15 @@ videoEl.addEventListener("volumechange",label);
 const row=document.createElement("div");row.className="turn";
 const redraw=()=>{currentHistKey="";renderFrame();};
 // m を今の向きの後に適用する [m00,m01,m10,m11]
-const apply=([p,q,r,t])=>{const [a,b,c,d]=orient;orient=[p*a+q*c,p*b+q*d,r*a+t*c,r*b+t*d];redraw();};
-for(const [name,fn] of [["左に90°",()=>apply([0,1,-1,0])],["右に90°",()=>apply([0,-1,1,0])],["左右反転",()=>apply([-1,0,0,1])],["上下反転",()=>apply([1,0,0,-1])],["向きを戻す",()=>{orient=[1,0,0,1];redraw();}]]){
+const apply=([p,q,r,t])=>{
+  if(sourceType==="panorama"){turnSphere([p,q,r,t]);renderPanorama();redraw();return;}
+  const [a,b,c,d]=orient;orient=[p*a+q*c,p*b+q*d,r*a+t*c,r*b+t*d];redraw();};
+for(const [name,fn] of [["左に90°",()=>apply([0,1,-1,0])],["右に90°",()=>apply([0,-1,1,0])],["左右反転",()=>apply([-1,0,0,1])],["上下反転",()=>apply([1,0,0,-1])],["向きを戻す",()=>{if(sourceType==="panorama"){sphere=IDENT3.slice();renderPanorama();}else orient=[1,0,0,1];redraw();}]]){
   const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=fn;row.append(b);
 }
 document.querySelector(".seek").before(row);
 $("fileInput").addEventListener("change",()=>{orient=[1,0,0,1];});
+$("panoInput").addEventListener("change",()=>{sphere=IDENT3.slice();});
 })();
 </script>
 <style>.size{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-size:12px;font-weight:800}.size select{width:auto}.size .num-input{width:74px}</style>
