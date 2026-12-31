@@ -420,18 +420,35 @@ function targetWidth(naturalW){
   const cap=Math.max(240,Math.min(3840,Number(state.res)||3840));
   return state.resAutoMode==="manual"?cap:Math.max(240,Math.min(cap,Math.round(naturalW||1280)));
 }
+let orient=[1,0,0,1]; // 表示の向き（2×2行列）
+const sampleCanvas=document.createElement("canvas");
+let frame={type:"orig",w:0,h:0,fit:"cover"};
+function frameSize(nw,nh){
+  if(frame.type==="px")return[frame.w,frame.h];
+  const [rw,rh]=frame.type==="ratio"?[frame.w,frame.h]:[nw,nh];
+  let w=targetWidth(nw),h=w*rh/rw;
+  if(frame.type==="ratio"&&h>3840){w*=3840/h;h=3840;}
+  return[Math.max(1,Math.round(w)),Math.max(1,Math.round(h))];
+}
 function captureSource(){
   let source;
   if(sourceType==="panorama"&&panoramaActive)source=$("panoramaCanvas");
   else if(sourceType==="image"&&staticImage)source=staticImage;
   else if((sourceType==="video"||sourceType==="live")&&videoEl.readyState>=2&&videoEl.videoWidth>0)source=videoEl;
-  else if(sourceType==="sample")source=workCanvas;
+  else if(sourceType==="sample")source=sampleCanvas;
   else return false;
   let nw=source.videoWidth||source.naturalWidth||source.width||1280;
   let nh=source.videoHeight||source.naturalHeight||source.height||720;
-  const w=targetWidth(nw),h=Math.max(1,Math.round(w*nh/nw));
+  const [a,b,c,d]=orient,swap=a===0;
+  if(swap)[nw,nh]=[nh,nw];
+  const [w,h]=frameSize(nw,nh);
   if(workCanvas.width!==w||workCanvas.height!==h){workCanvas.width=w;workCanvas.height=h;}
-  if(source!==workCanvas){workCtx.clearRect(0,0,w,h);workCtx.drawImage(source,0,0,w,h);}
+  let sx=w/nw,sy=h/nh;
+  if(frame.type!=="orig"&&frame.fit!=="stretch")sx=sy=(frame.fit==="cover"?Math.max:Math.min)(sx,sy);
+  const dw=swap?nh*sy:nw*sx,dh=swap?nw*sx:nh*sy;
+  workCtx.setTransform(1,0,0,1,0,0);workCtx.clearRect(0,0,w,h);
+  workCtx.setTransform(a,c,b,d,w/2,h/2);workCtx.drawImage(source,-dw/2,-dh/2,dw,dh);
+  workCtx.setTransform(1,0,0,1,0,0);
   resizeTargets(w,h);
   return true;
 }
@@ -642,6 +659,7 @@ function loadDefaultSample(){
   workCanvas.width=w;workCanvas.height=h;workCtx.fillStyle="#172030";workCtx.fillRect(0,0,w,h);
   workCtx.fillStyle="#38bdf8";workCtx.beginPath();workCtx.arc(w*.34,h*.5,h*.24,0,Math.PI*2);workCtx.fill();
   workCtx.fillStyle="#f472b6";workCtx.fillRect(w*.55,h*.26,w*.24,h*.48);
+  sampleCanvas.width=w;sampleCanvas.height=h;sampleCanvas.getContext("2d").drawImage(workCanvas,0,0);
   statusBar.textContent="サンプル表示中（WebGL2 GPU処理）";renderFrame();
 }
 let bgTexture=null,bgAspect=1;
@@ -854,6 +872,46 @@ btn.onclick=()=>{
 };
 vol.oninput=()=>{videoEl.volume=vol.value/100;videoEl.muted=videoEl.volume===0;};
 videoEl.addEventListener("volumechange",label);
+})();
+</script>
+<style>.turn{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}</style>
+<script>
+(()=>{
+const row=document.createElement("div");row.className="turn";
+const redraw=()=>{currentHistKey="";renderFrame();};
+// m を今の向きの後に適用する [m00,m01,m10,m11]
+const apply=([p,q,r,t])=>{const [a,b,c,d]=orient;orient=[p*a+q*c,p*b+q*d,r*a+t*c,r*b+t*d];redraw();};
+for(const [name,fn] of [["左に90°",()=>apply([0,1,-1,0])],["右に90°",()=>apply([0,-1,1,0])],["左右反転",()=>apply([-1,0,0,1])],["上下反転",()=>apply([1,0,0,-1])],["向きを戻す",()=>{orient=[1,0,0,1];redraw();}]]){
+  const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=fn;row.append(b);
+}
+document.querySelector(".seek").before(row);
+$("fileInput").addEventListener("change",()=>{orient=[1,0,0,1];});
+})();
+</script>
+<style>.size{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-size:12px;font-weight:800}.size select{width:auto}.size .num-input{width:74px}</style>
+<script>
+(()=>{
+const row=document.createElement("div");row.className="size";
+const groups={"縦横比":[["1:1（正方形）",1,1],["4:3",4,3],["3:2",3,2],["16:9",16,9],["9:16",9,16]],
+"規定サイズ":[["フルHD 1920×1080",1920,1080],["HD 1280×720",1280,720],["4K 3840×2160",3840,2160],["SNS正方形 1080×1080",1080,1080],["SNS縦長 1080×1350",1080,1350],["縦動画 1080×1920",1080,1920],["A4縦 300dpi 2480×3508",2480,3508],["はがき縦 300dpi 1181×1748",1181,1748]]};
+let html='<span>サイズ</span><select aria-label="サイズ"><option value="orig">元のまま</option><option value="ratio">自由（比率を入力）</option><option value="px">自由（pxを入力）</option>';
+for(const [label,list] of Object.entries(groups))html+=`<optgroup label="${label}">${list.map(([n,w,h])=>`<option value="${label==="縦横比"?"ratio":"px"},${w},${h}">${n}</option>`).join("")}</optgroup>`;
+row.innerHTML=html+'</select><span><input type="number" class="num-input" min="1" value="16" aria-label="幅"> × <input type="number" class="num-input" min="1" value="9" aria-label="高さ"></span><select aria-label="合わせ方"><option value="cover">切り抜いて合わせる</option><option value="contain">余白を足す</option><option value="stretch">引き伸ばす</option></select>';
+const [,size,box,fit]=row.children,[iw,ih]=box.children;
+function update(e){
+  let [type,w,h]=size.value.split(",");
+  const custom=!w&&type!=="orig";
+  if(e&&e.target===size&&custom){iw.value=type==="px"?canvas.width:16;ih.value=type==="px"?canvas.height:9;}
+  box.hidden=!custom;fit.hidden=type==="orig";
+  w=Number(w||iw.value);h=Number(h||ih.value);
+  if(type!=="orig"&&!(w>0&&h>0))return;
+  if(type==="px"){w=Math.round(Math.max(16,Math.min(3840,w)));h=Math.round(Math.max(16,Math.min(3840,h)));if(custom){iw.value=w;ih.value=h;}}
+  frame={type,w,h,fit:fit.value};
+  currentHistKey="";renderFrame();
+}
+row.addEventListener("change",update);
+document.querySelector(".turn").after(row);
+box.hidden=fit.hidden=true;
 })();
 </script>
 </body>
