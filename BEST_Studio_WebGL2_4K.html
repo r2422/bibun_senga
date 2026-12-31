@@ -1,259 +1,927 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>BEST スタジオ｜画像・映像 微分＆減色線画＋SVGスタジオ</title>
-<style>
-:root{--bg:#0c1118;--panel:#151d29;--panel-2:#1c2636;--border:#2a384e;--text:#f1f5f9;--muted:#96a5bc;--accent:#38bdf8;--accent-2:#5eead4;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
-header{padding:9px 14px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.title-wrap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-header h1{font-size:14px;font-weight:700}
-.badge{font-size:11px;color:var(--accent-2);background:rgba(94,234,212,.1);border:1px solid rgba(94,234,212,.3);padding:2px 7px;border-radius:999px;font-weight:600}
-.header-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-button,.file-label{background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;transition:background .15s,border-color .15s}
-button:hover,.file-label:hover{background:#233046;border-color:var(--accent)}
-button.active{background:#0284c7;border-color:#7dd3fc;color:#fff}
-button.primary{background:var(--accent);color:#06121a;border-color:var(--accent);font-weight:700}
-input[type=file]{display:none}
-.yt-bar{padding:7px 14px;background:#111722;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.yt-bar label{font-size:12px;color:var(--accent-2);font-weight:600;white-space:nowrap}
-.workspace{flex:1;display:grid;grid-template-columns:295px 1fr;gap:10px;padding:10px;min-height:calc(100vh - 86px)}
-.controls{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:calc(100vh - 106px)}
-.section{border-top:1px solid rgba(42,56,78,.65);padding-top:8px}
-.section:first-child{border-top:none;padding-top:0}
-.section-title{font-size:11px;font-weight:700;color:var(--accent-2);letter-spacing:.04em;margin-bottom:6px}
-.field{display:flex;flex-direction:column;gap:3px;margin-bottom:7px}
-.field-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:6px}
-.field-val-wrap{display:flex;align-items:center;gap:4px}
-.num-input{width:64px;background:var(--panel-2);color:var(--accent-2);border:1px solid var(--border);border-radius:4px;padding:2px 5px;font-size:11px;font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
-.num-input:focus{outline:none;border-color:var(--accent)}
-.unit-text{font-size:10px;color:var(--muted);min-width:14px}
-input[type=range],select{width:100%}
-select{background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:12px}
-input[type=range]{accent-color:var(--accent);cursor:pointer}
-.hint{font-size:10px;color:var(--muted);line-height:1.35}
-.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.canvas-area{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;max-height:calc(100vh - 106px);position:relative}
-.stage-wrap{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;overflow:hidden}
-canvas{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;background:#090c11}
-.yt-note{font-size:10px;color:var(--muted);line-height:1.35}
-.status-bar{font-size:11px;color:var(--muted);text-align:center;width:100%}
-.recording{color:#f87171!important;border-color:#f87171!important}
-video{display:none}
-@media(max-width:860px){.workspace{grid-template-columns:1fr;min-height:auto}.controls,.canvas-area{max-height:none}canvas{max-height:60vh}}
-#outCanvas{background:repeating-conic-gradient(#888 0 25%,#bbb 0 50%) 0 0/20px 20px}
-</style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
-<style>
-:root{--ink:#17245c;--cream:#fff6dc;--blue:#2257d6;--aqua:#8fe3f2;--pink:#ff6f91;--yellow:#ffc93c;
---bg:var(--blue);--panel:var(--cream);--panel-2:#fff;--border:var(--ink);--text:var(--ink);--muted:#4d5a8c;--accent:var(--pink);--accent-2:var(--blue);color-scheme:light}
-body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;font-weight:500;
-background:radial-gradient(circle,#ffffff30 0 5px,transparent 6px) 0 0/90px 110px,radial-gradient(circle,transparent 0 9px,#ffffff38 10px 12px,transparent 13px) 40px 50px/150px 130px,conic-gradient(#2a62de 25%,#2257d6 0 50%,#2a62de 0 75%,#2257d6 0) 0 0/48px 48px}
-header,.yt-bar{background:var(--cream);border-bottom:3px solid var(--ink)}
-header h1{font:400 17px "Mochiy Pop One",sans-serif;color:#fff;background:var(--blue);padding:4px 14px;border:3px solid var(--ink);border-radius:14px 14px 14px 2px;box-shadow:3px 3px 0 var(--yellow)}
-.badge{color:var(--ink);background:var(--aqua);border:2px solid var(--ink)}
-button,.file-label{border:2px solid var(--ink);border-radius:999px;font-family:inherit;font-weight:800;box-shadow:0 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
-button:hover,.file-label:hover{background:var(--aqua);border-color:var(--ink)}
-button:active,.file-label:active{transform:translateY(3px);box-shadow:none}
-button:disabled{opacity:.45;cursor:default}
-button.primary{background:var(--yellow);color:var(--ink);border-color:var(--ink)}
-button.active{background:var(--pink);color:var(--ink);border-color:var(--ink)}
-:is(button,select,input):focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.recording{color:#c4123f!important;border-color:#c4123f!important}
-.controls,.canvas-area{border:3px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink)}
-.canvas-area{background:radial-gradient(#2257d626 2px,transparent 3px) 0 0/18px 18px,var(--aqua)}
-.section{border-top:3px dotted #17245c55}
-.section-title{display:inline-block;font:400 12px "Mochiy Pop One",sans-serif;color:var(--ink);background:var(--yellow);border:2px solid var(--ink);border-radius:8px 8px 8px 0;padding:2px 10px;margin-bottom:9px}
-select,.num-input{border:2px solid var(--ink);border-radius:10px;font-family:inherit}
-input[type=color]{border:2px solid var(--ink);border-radius:8px;background:#fff}
-canvas{border:3px solid var(--ink);border-radius:12px}
-.status-bar{color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;padding:5px 10px;font-weight:800}
-</style>
-</head>
-<body>
-<header>
-  <div class="title-wrap">
-    <h1>BEST スタジオ</h1>
-    <span class="badge">WebGL2 GPU処理 / 減色＋線画 / SVGベクター書き出し / 最大4K</span>
-  </div>
-  <div class="header-actions">
-    <label class="file-label">画像/動画を開く<input type="file" id="fileInput" accept="image/*,video/*" /></label>
-    <button id="cameraBtn">ライブカメラ</button>
-    <button id="screenBtn">画面共有</button>
-    <button id="stopLiveBtn">停止</button>
-    <button id="recordBtn">● 録画開始</button>
-    <button id="stopRecordBtn" disabled>録画停止</button>
-    <button class="primary" id="downloadBtn">PNG保存</button>
-  </div>
-</header>
-
-<div class="yt-bar">
-  <label for="panoInput">360°画像</label>
-  <label class="file-label">全天球画像を開く<input type="file" id="panoInput" accept="image/*" /></label>
-  <button id="panoResetBtn">視点リセット</button>
-  <span class="yt-note">正距円筒図法の360°画像に対応。ドラッグで視点移動、ホイールでズーム。</span>
-</div>
-
-<main class="workspace">
-  <aside class="controls">
-    <div class="section">
-      <div class="section-title">プリセット「best」</div>
-      <div class="btn-row">
-        <button id="restoreBestBtn">bestに戻す</button>
-        <button id="exportBestJsonBtn">JSON書き出し</button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>BEST スタジオ｜画像・映像 微分＆減色線画＋SVGスタジオ</title>
+    <style>
+      :root {
+        --bg: #0c1118;
+        --panel: #151d29;
+        --panel-2: #1c2636;
+        --border: #2a384e;
+        --text: #f1f5f9;
+        --muted: #96a5bc;
+        --accent: #38bdf8;
+        --accent-2: #5eead4;
+        color-scheme: dark;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+        background: var(--bg);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic",
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        padding: 9px 14px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .title-wrap {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header h1 {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .badge {
+        font-size: 11px;
+        color: var(--accent-2);
+        background: rgba(94, 234, 212, 0.1);
+        border: 1px solid rgba(94, 234, 212, 0.3);
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-weight: 600;
+      }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      button,
+      .file-label {
+        background: var(--panel-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          border-color 0.15s;
+      }
+      button:hover,
+      .file-label:hover {
+        background: #233046;
+        border-color: var(--accent);
+      }
+      button.active {
+        background: #0284c7;
+        border-color: #7dd3fc;
+        color: #fff;
+      }
+      button.primary {
+        background: var(--accent);
+        color: #06121a;
+        border-color: var(--accent);
+        font-weight: 700;
+      }
+      input[type="file"] {
+        display: none;
+      }
+      .yt-bar {
+        padding: 7px 14px;
+        background: #111722;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .yt-bar label {
+        font-size: 12px;
+        color: var(--accent-2);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .workspace {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 295px 1fr;
+        gap: 10px;
+        padding: 10px;
+        min-height: calc(100vh - 86px);
+      }
+      .controls {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow-y: auto;
+        max-height: calc(100vh - 106px);
+      }
+      .section {
+        border-top: 1px solid rgba(42, 56, 78, 0.65);
+        padding-top: 8px;
+      }
+      .section:first-child {
+        border-top: none;
+        padding-top: 0;
+      }
+      .section-title {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--accent-2);
+        letter-spacing: 0.04em;
+        margin-bottom: 6px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        margin-bottom: 7px;
+      }
+      .field-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        gap: 6px;
+      }
+      .field-val-wrap {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .num-input {
+        width: 64px;
+        background: var(--panel-2);
+        color: var(--accent-2);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 2px 5px;
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        text-align: right;
+      }
+      .num-input:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      .unit-text {
+        font-size: 10px;
+        color: var(--muted);
+        min-width: 14px;
+      }
+      input[type="range"],
+      select {
+        width: 100%;
+      }
+      select {
+        background: var(--panel-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+      input[type="range"] {
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .hint {
+        font-size: 10px;
+        color: var(--muted);
+        line-height: 1.35;
+      }
+      .btn-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .canvas-area {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        overflow: hidden;
+        max-height: calc(100vh - 106px);
+        position: relative;
+      }
+      .stage-wrap {
+        width: 100%;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        overflow: hidden;
+      }
+      canvas {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 4px;
+        background: #090c11;
+      }
+      .yt-note {
+        font-size: 10px;
+        color: var(--muted);
+        line-height: 1.35;
+      }
+      .status-bar {
+        font-size: 11px;
+        color: var(--muted);
+        text-align: center;
+        width: 100%;
+      }
+      .recording {
+        color: #f87171 !important;
+        border-color: #f87171 !important;
+      }
+      video {
+        display: none;
+      }
+      @media (max-width: 860px) {
+        .workspace {
+          grid-template-columns: 1fr;
+          min-height: auto;
+        }
+        .controls,
+        .canvas-area {
+          max-height: none;
+        }
+        canvas {
+          max-height: 60vh;
+        }
+      }
+      #outCanvas {
+        background: repeating-conic-gradient(#888 0 25%, #bbb 0 50%) 0 0/20px
+          20px;
+      }
+    </style>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap"
+    />
+    <style>
+      :root {
+        --ink: #17245c;
+        --cream: #fff6dc;
+        --blue: #2257d6;
+        --aqua: #8fe3f2;
+        --pink: #ff6f91;
+        --yellow: #ffc93c;
+        --bg: var(--blue);
+        --panel: var(--cream);
+        --panel-2: #fff;
+        --border: var(--ink);
+        --text: var(--ink);
+        --muted: #4d5a8c;
+        --accent: var(--pink);
+        --accent-2: var(--blue);
+        color-scheme: light;
+      }
+      body {
+        font-family:
+          "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+        font-weight: 500;
+        background:
+          radial-gradient(circle, #ffffff30 0 5px, transparent 6px) 0 0/90px
+            110px,
+          radial-gradient(
+              circle,
+              transparent 0 9px,
+              #ffffff38 10px 12px,
+              transparent 13px
+            )
+            40px 50px/150px 130px,
+          conic-gradient(#2a62de 25%, #2257d6 0 50%, #2a62de 0 75%, #2257d6 0) 0
+            0/48px 48px;
+      }
+      header,
+      .yt-bar {
+        background: var(--cream);
+        border-bottom: 3px solid var(--ink);
+      }
+      header h1 {
+        font:
+          400 17px "Mochiy Pop One",
+          sans-serif;
+        color: #fff;
+        background: var(--blue);
+        padding: 4px 14px;
+        border: 3px solid var(--ink);
+        border-radius: 14px 14px 14px 2px;
+        box-shadow: 3px 3px 0 var(--yellow);
+      }
+      .badge {
+        color: var(--ink);
+        background: var(--aqua);
+        border: 2px solid var(--ink);
+      }
+      button,
+      .file-label {
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        font-family: inherit;
+        font-weight: 800;
+        box-shadow: 0 3px 0 var(--ink);
+        transition:
+          transform 0.08s,
+          box-shadow 0.08s;
+      }
+      button:hover,
+      .file-label:hover {
+        background: var(--aqua);
+        border-color: var(--ink);
+      }
+      button:active,
+      .file-label:active {
+        transform: translateY(3px);
+        box-shadow: none;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button.primary {
+        background: var(--yellow);
+        color: var(--ink);
+        border-color: var(--ink);
+      }
+      button.active {
+        background: var(--pink);
+        color: var(--ink);
+        border-color: var(--ink);
+      }
+      :is(button, select, input):focus-visible {
+        outline: 3px solid var(--pink);
+        outline-offset: 2px;
+      }
+      .recording {
+        color: #c4123f !important;
+        border-color: #c4123f !important;
+      }
+      .controls,
+      .canvas-area {
+        border: 3px solid var(--ink);
+        border-radius: 20px;
+        box-shadow: 5px 5px 0 var(--ink);
+      }
+      .canvas-area {
+        background:
+          radial-gradient(#2257d626 2px, transparent 3px) 0 0/18px 18px,
+          var(--aqua);
+      }
+      .section {
+        border-top: 3px dotted #17245c55;
+      }
+      .section-title {
+        display: inline-block;
+        font:
+          400 12px "Mochiy Pop One",
+          sans-serif;
+        color: var(--ink);
+        background: var(--yellow);
+        border: 2px solid var(--ink);
+        border-radius: 8px 8px 8px 0;
+        padding: 2px 10px;
+        margin-bottom: 9px;
+      }
+      select,
+      .num-input {
+        border: 2px solid var(--ink);
+        border-radius: 10px;
+        font-family: inherit;
+      }
+      input[type="color"] {
+        border: 2px solid var(--ink);
+        border-radius: 8px;
+        background: #fff;
+      }
+      canvas {
+        border: 3px solid var(--ink);
+        border-radius: 12px;
+      }
+      .status-bar {
+        color: var(--ink);
+        background: #fff;
+        border: 2px solid var(--ink);
+        border-radius: 12px;
+        padding: 5px 10px;
+        font-weight: 800;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="title-wrap">
+        <h1>BEST スタジオ</h1>
+        <span class="badge"
+          >WebGL2 GPU処理 / 減色＋線画 / SVGベクター書き出し / 最大4K</span
+        >
       </div>
-      <div class="hint" id="presetStatus">best設定（20階調・45°対角0.5・1〜99%正規化・素材幅自動追従（最大4K））適用中</div>
+      <div class="header-actions">
+        <label class="file-label"
+          >画像/動画を開く<input
+            type="file"
+            id="fileInput"
+            accept="image/*,video/*"
+        /></label>
+        <button id="cameraBtn">ライブカメラ</button>
+        <button id="screenBtn">画面共有</button>
+        <button id="stopLiveBtn">停止</button>
+        <button id="recordBtn">● 録画開始</button>
+        <button id="stopRecordBtn" disabled>録画停止</button>
+        <button class="primary" id="downloadBtn">PNG保存</button>
+      </div>
+    </header>
+
+    <div class="yt-bar">
+      <label for="panoInput">360°画像</label>
+      <label class="file-label"
+        >全天球画像を開く<input type="file" id="panoInput" accept="image/*"
+      /></label>
+      <button id="panoResetBtn">視点リセット</button>
+      <span class="yt-note"
+        >正距円筒図法の360°画像に対応。ドラッグで視点移動、ホイールでズーム。</span
+      >
     </div>
 
-    <div class="section">
-      <div class="section-title">表示・線画・色調調整</div>
-      <div class="field">
-        <div class="field-row"><span>色のありなし</span></div>
-        <select id="colorMode">
-          <option value="color" selected>あり（カラー減色＋線画）</option>
-          <option value="monoPosterLine">線画＋モノトーン減色</option>
-          <option value="mono">なし（モノクロ線画）</option>
-        </select>
-      </div>
-      <div class="field">
-        <div class="field-row"><span>モノトーン減色ブレンド</span><div class="field-val-wrap"><input type="number" class="num-input" id="monoPosterMixNum" min="0" max="1" step="0.05" value="0.65" /></div></div>
-        <input type="range" id="monoPosterMix" min="0" max="1" step="0.05" value="0.65" />
-        <div class="hint">「線画＋モノトーン減色」モード時にモノクロ減色階調と線画を合成する割合です。</div>
-      </div>
-      <div class="field">
-        <div class="field-row"><span>線のしきい値（二値化）</span><div class="field-val-wrap"><input type="number" class="num-input" id="threshNum" min="0" max="255" step="1" value="230" /></div></div>
-        <input type="range" id="thresh" min="0" max="255" step="1" value="230" />
-      </div>
-      <div class="field">
-        <div class="field-row"><span>線の太さ / 強調（勾配倍率）</span><div class="field-val-wrap"><input type="number" class="num-input" id="gainNum" min="0.2" max="5.0" step="0.1" value="1.0" /></div></div>
-        <input type="range" id="gain" min="0.2" max="5.0" step="0.1" value="1.0" />
-      </div>
-      <div class="field">
-        <div class="field-row"><span>減色の階調数（2〜256）</span><div class="field-val-wrap"><input type="number" class="num-input" id="levelsNum" min="2" max="256" step="1" value="20" /></div></div>
-        <input type="range" id="levels" min="2" max="256" step="1" value="20" />
-        <select id="levelsOff"><option value="0">減色する</option><option value="1">減色なし（元の階調のまま）</option></select>
-      </div>
-      <div class="field">
-        <div class="field-row"><span>透過画像の背景</span></div>
-        <select id="alphaMode"><option value="keep">透過を維持</option><option value="color">背景色を追加</option><option value="image">背景画像を追加</option></select>
-        <div class="field-row"><span>背景色</span><input type="color" id="bgColor" value="#ffffff" /></div>
-        <div class="field-row"><span>背景画像</span><input type="file" id="bgInput" accept="image/*" /></div>
-      </div>
-      <div class="field">
-        <div class="field-row"><span>合成バランス（彩度重み）</span><div class="field-val-wrap"><input type="number" class="num-input" id="satWeightNum" min="0" max="1" step="0.05" value="0.50" /></div></div>
-        <input type="range" id="satWeight" min="0" max="1" step="0.05" value="0.5" />
-      </div>
-      <div class="field">
-        <div class="field-row"><span>45°軸ブレンド量</span><div class="field-val-wrap"><input type="number" class="num-input" id="axis45WeightNum" min="0" max="1" step="0.05" value="0.50" /></div></div>
-        <input type="range" id="axis45Weight" min="0" max="1" step="0.05" value="0.5" />
-      </div>
-      <div class="field">
-        <div class="field-row"><span>最終の明度</span><div class="field-val-wrap"><input type="number" class="num-input" id="outBrightNum" min="-100" max="100" step="1" value="25" /></div></div>
-        <input type="range" id="outBright" min="-100" max="100" step="1" value="25" />
-      </div>
-      <div class="field">
-        <div class="field-row"><span>最終の彩度</span><div class="field-val-wrap"><input type="number" class="num-input" id="outSatNum" min="0" max="2.5" step="0.05" value="1.25" /></div></div>
-        <input type="range" id="outSat" min="0" max="2.5" step="0.05" value="1.25" />
-      </div>
-      <div class="field">
-        <div class="field-row"><span>色温度（−寒色／＋暖色）</span><div class="field-val-wrap"><input type="number" class="num-input" id="tempNum" min="-100" max="100" step="1" value="0" /></div></div>
-        <input type="range" id="temp" min="-100" max="100" step="1" value="0" />
-      </div>
-    </div>
+    <main class="workspace">
+      <aside class="controls">
+        <div class="section">
+          <div class="section-title">プリセット「best」</div>
+          <div class="btn-row">
+            <button id="restoreBestBtn">bestに戻す</button>
+            <button id="exportBestJsonBtn">JSON書き出し</button>
+          </div>
+          <div class="hint" id="presetStatus">
+            best設定（20階調・45°対角0.5・1〜99%正規化・素材幅自動追従（最大4K））適用中
+          </div>
+        </div>
 
-    <div class="section">
-      <div class="section-title">処理幅・ヒストグラム正規化</div>
-      <div class="field">
-        <div class="field-row"><span>処理幅追従方式</span></div>
-        <select id="resAutoMode">
-          <option value="auto" selected>画像・映像の幅に合わせる（上限4K・3840px）</option>
-          <option value="manual">手動指定幅を使う</option>
-        </select>
-      </div>
-      <div class="field">
-        <div class="field-row"><span>処理幅（手動時・最大3840px）</span><div class="field-val-wrap"><input type="number" class="num-input" id="resNum" min="320" max="3840" step="40" value="3840" /><span class="unit-text">px</span></div></div>
-        <input type="range" id="res" min="320" max="3840" step="40" value="3840" />
-        <div class="hint">4K出力は3840×2160。GPU・ブラウザの最大テクスチャサイズや録画エンコーダーの対応状況によっては、処理速度や録画可否が制限されます。</div>
-      </div>
-      <div class="field">
-        <div class="field-row"><span>ヒストグラム補正</span></div>
-        <select id="histNormMode">
-          <option value="percentile" selected>外れ値カット正規化（1%〜99%）</option>
-          <option value="none">なし</option>
-          <option value="equalize">ヒストグラム均等化</option>
-        </select>
-      </div>
-      <div class="field">
-        <div class="field-row"><span>補正の強さ</span><div class="field-val-wrap"><input type="number" class="num-input" id="histNormStrengthNum" min="0" max="1" step="0.05" value="0.50" /></div></div>
-        <input type="range" id="histNormStrength" min="0" max="1" step="0.05" value="0.5" />
-      </div>
-    </div>
-  </aside>
+        <div class="section">
+          <div class="section-title">表示・線画・色調調整</div>
+          <div class="field">
+            <div class="field-row"><span>色のありなし</span></div>
+            <select id="colorMode">
+              <option value="color" selected>あり（カラー減色＋線画）</option>
+              <option value="monoPosterLine">線画＋モノトーン減色</option>
+              <option value="mono">なし（モノクロ線画）</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <span>モノトーン減色ブレンド</span>
+              <div class="field-val-wrap">
+                <input
+                  type="number"
+                  class="num-input"
+                  id="monoPosterMixNum"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value="0.65"
+                />
+              </div>
+            </div>
+            <input
+              type="range"
+              id="monoPosterMix"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.65"
+            />
+            <div class="hint">
+              「線画＋モノトーン減色」モード時にモノクロ減色階調と線画を合成する割合です。
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <span>線のしきい値（二値化）</span>
+              <div class="field-val-wrap">
+                <input
+                  type="number"
+                  class="num-input"
+                  id="threshNum"
+                  min="0"
+                  max="255"
+                  step="1"
+                  value="230"
+                />
+              </div>
+            </div>
+            <input
+              type="range"
+              id="thresh"
+              min="0"
+              max="255"
+              step="1"
+              value="230"
+            />
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <span>線の太さ / 強調（勾配倍率）</span>
+              <div class="field-val-wrap">
+                <input
+                  type="number"
+                  class="num-input"
+                  id="gainNum"
+                  min="0.2"
+                  max="5.0"
+                  step="0.1"
+                  value="1.0"
+                />
+              </div>
+            </div>
+            <input
+              type="range"
+              id="gain"
+              min="0.2"
+              max="5.0"
+              step="0.1"
+              value="1.0"
+            />
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <span>減色の階調数（2〜256）</span>
+              <div class="field-val-wrap">
+                <input
+                  type="number"
+                  class="num-input"
+                  id="levelsNum"
+                  min="2"
+                  max="256"
+                  step="1"
+                  value="20"
+                />
+              </div>
+            </div>
+            <input
+              type="range"
+              id="levels"
+              min="2"
+              max="256"
+              step="1"
+              value="20"
+            />
+            <select id="levelsOff">
+              <option value="0">減色する</option>
+              <option value="1">減色なし（元の階調のまま）</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-row"><span>透過画像の背景</span></div>
+            <select id="alphaMode">
+              <option value="keep">透過を維持</option>
+              <option value="color">背景色を追加</option>
+              <option value="image">背景画像を追加</option>
+            </select>
+            <div class="field-row">
+              <span>背景色</span
+              ><input type="color" id="bgColor" value="#ffffff" />
+            </div>
+            <div class="field-row">
+              <span>背景画像</span
+              ><input type="file" id="bgInput" accept="image/*" />
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <span>合成バランス（彩度重み）</span>
+              <div class="field-val-wrap">
+                <input
+                  type="number"
+                  class="num-input"
+                  id="satWeightNum"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value="0.50"
+                />
+              </div>
+            </div>
+            <input
+              type="range"
+              id="satWeight"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.5"
+            />
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <span>45°軸ブレンド量</span>
+              <div class="field-val-wrap">
+                <input
+                  type="number"
+                  class="num-input"
+                  id="axis45WeightNum"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value="0.50"
+                />
+              </div>
+            </div>
+            <input
+              type="range"
+              id="axis45Weight"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.5"
+            />
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <span>最終の明度</span>
+              <div class="field-val-wrap">
+                <input
+                  type="number"
+                  class="num-input"
+                  id="outBrightNum"
+                  min="-100"
+                  max="100"
+                  step="1"
+                  value="25"
+                />
+              </div>
+            </div>
+            <input
+              type="range"
+              id="outBright"
+              min="-100"
+              max="100"
+              step="1"
+              value="25"
+            />
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <span>最終の彩度</span>
+              <div class="field-val-wrap">
+                <input
+                  type="number"
+                  class="num-input"
+                  id="outSatNum"
+                  min="0"
+                  max="2.5"
+                  step="0.05"
+                  value="1.25"
+                />
+              </div>
+            </div>
+            <input
+              type="range"
+              id="outSat"
+              min="0"
+              max="2.5"
+              step="0.05"
+              value="1.25"
+            />
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <span>色温度（−寒色／＋暖色）</span>
+              <div class="field-val-wrap">
+                <input
+                  type="number"
+                  class="num-input"
+                  id="tempNum"
+                  min="-100"
+                  max="100"
+                  step="1"
+                  value="0"
+                />
+              </div>
+            </div>
+            <input
+              type="range"
+              id="temp"
+              min="-100"
+              max="100"
+              step="1"
+              value="0"
+            />
+          </div>
+        </div>
 
-  <section class="canvas-area">
-    <div class="stage-wrap">
-      <canvas id="outCanvas" width="1280" height="720"></canvas>
-    </div>
-    <div class="status-bar" id="statusBar">準備完了：画像・動画を開くか、ライブカメラ／画面共有を入力してください</div>
-  </section>
-</main>
+        <div class="section">
+          <div class="section-title">処理幅・ヒストグラム正規化</div>
+          <div class="field">
+            <div class="field-row"><span>処理幅追従方式</span></div>
+            <select id="resAutoMode">
+              <option value="auto" selected>
+                画像・映像の幅に合わせる（上限4K・3840px）
+              </option>
+              <option value="manual">手動指定幅を使う</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <span>処理幅（手動時・最大3840px）</span>
+              <div class="field-val-wrap">
+                <input
+                  type="number"
+                  class="num-input"
+                  id="resNum"
+                  min="320"
+                  max="3840"
+                  step="40"
+                  value="3840"
+                /><span class="unit-text">px</span>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="res"
+              min="320"
+              max="3840"
+              step="40"
+              value="3840"
+            />
+            <div class="hint">
+              4K出力は3840×2160。GPU・ブラウザの最大テクスチャサイズや録画エンコーダーの対応状況によっては、処理速度や録画可否が制限されます。
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-row"><span>ヒストグラム補正</span></div>
+            <select id="histNormMode">
+              <option value="percentile" selected>
+                外れ値カット正規化（1%〜99%）
+              </option>
+              <option value="none">なし</option>
+              <option value="equalize">ヒストグラム均等化</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <span>補正の強さ</span>
+              <div class="field-val-wrap">
+                <input
+                  type="number"
+                  class="num-input"
+                  id="histNormStrengthNum"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value="0.50"
+                />
+              </div>
+            </div>
+            <input
+              type="range"
+              id="histNormStrength"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.5"
+            />
+          </div>
+        </div>
+      </aside>
 
-<video id="videoEl" playsinline muted loop></video>
-<canvas id="panoramaCanvas" width="1280" height="720" hidden></canvas>
+      <section class="canvas-area">
+        <div class="stage-wrap">
+          <canvas id="outCanvas" width="1280" height="720"></canvas>
+        </div>
+        <div class="status-bar" id="statusBar">
+          準備完了：画像・動画を開くか、ライブカメラ／画面共有を入力してください
+        </div>
+      </section>
+    </main>
 
-<script>
-const BEST_PRESET = {
-  res:"3840", resAutoMode:"auto", outScale:"1", mode:"posterLine",
-  source:"both", lumSatMethod:"norm", satWeight:"0.5", gradMethod:"l1",
-  compositeMethod:"multiply", axis45Mode:"diag", axis45Weight:"0.5",
-  blur:"0", gain:"1", thresh:"230", levels:"20", levelsOff:"0", temp:"0", alphaMode:"keep", bgColor:"#ffffff", smooth:"0",
-  sketchBlur:"1", sketchStrength:"0", deblock:"0", colorMode:"color",
-  monoPosterMix:"0.65",
-  outBright:"25", outSat:"1.25", histNormMode:"percentile",
-  histNormStrength:"0.5"
-};
+    <video id="videoEl" playsinline muted loop></video>
+    <canvas id="panoramaCanvas" width="1280" height="720" hidden></canvas>
 
-const $ = id => document.getElementById(id);
-const canvas = $("outCanvas");
-const videoEl = $("videoEl");
-const statusBar = $("statusBar");
-const presetStatus = $("presetStatus");
-const state = {...BEST_PRESET};
-let sourceType = "sample", staticImage = null, rafId = null;
-let lastVideoTime = -1, lastTick = 0, fps = 0, lastRenderMs = 0;
-let gl, mainProgram, histProgram, sourceTexture, histTexture, histFbo;
-let histPixels = null, histLut = new Uint8Array(256), histLutTexture;
-let currentW = 0, currentH = 0, currentHistKey = "";
-let outputReady = false;
-let panoramaImage = null, panoramaActive = false;
-let panoGL = null, panoProgram = null, panoTexture = null;
-let panoYaw = 0, panoPitch = 0, panoFov = 1.15;
-let panoDragging = false, panoLastX = 0, panoLastY = 0;
-let mediaRecorder = null, recordedChunks = [], recordingStream = null;
+    <script>
+      const BEST_PRESET = {
+        res: "3840",
+        resAutoMode: "auto",
+        outScale: "1",
+        mode: "posterLine",
+        source: "both",
+        lumSatMethod: "norm",
+        satWeight: "0.5",
+        gradMethod: "l1",
+        compositeMethod: "multiply",
+        axis45Mode: "diag",
+        axis45Weight: "0.5",
+        blur: "0",
+        gain: "1",
+        thresh: "230",
+        levels: "20",
+        levelsOff: "0",
+        temp: "0",
+        alphaMode: "keep",
+        bgColor: "#ffffff",
+        smooth: "0",
+        sketchBlur: "1",
+        sketchStrength: "0",
+        deblock: "0",
+        colorMode: "color",
+        monoPosterMix: "0.65",
+        outBright: "25",
+        outSat: "1.25",
+        histNormMode: "percentile",
+        histNormStrength: "0.5",
+      };
 
-function shader(type, source) {
-  const s = gl.createShader(type);
-  gl.shaderSource(s, source); gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-  return s;
-}
-function program(vs, fs) {
-  const p = gl.createProgram();
-  gl.attachShader(p, shader(gl.VERTEX_SHADER, vs));
-  gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-  return p;
-}
-const VERT = `#version 300 es
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("outCanvas");
+      const videoEl = $("videoEl");
+      const statusBar = $("statusBar");
+      const presetStatus = $("presetStatus");
+      const state = { ...BEST_PRESET };
+      let sourceType = "sample",
+        staticImage = null,
+        rafId = null;
+      let lastVideoTime = -1,
+        lastTick = 0,
+        fps = 0,
+        lastRenderMs = 0;
+      let gl, mainProgram, histProgram, sourceTexture, histTexture, histFbo;
+      let histPixels = null,
+        histLut = new Uint8Array(256),
+        histLutTexture;
+      let currentW = 0,
+        currentH = 0,
+        currentHistKey = "";
+      let outputReady = false;
+      let panoramaImage = null,
+        panoramaActive = false;
+      let panoGL = null,
+        panoProgram = null,
+        panoTexture = null;
+      let panoYaw = 0,
+        panoPitch = 0,
+        panoFov = 1.15;
+      let panoDragging = false,
+        panoLastX = 0,
+        panoLastY = 0;
+      let mediaRecorder = null,
+        recordedChunks = [],
+        recordingStream = null;
+
+      function shader(type, source) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, source);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+          throw new Error(gl.getShaderInfoLog(s));
+        return s;
+      }
+      function program(vs, fs) {
+        const p = gl.createProgram();
+        gl.attachShader(p, shader(gl.VERTEX_SHADER, vs));
+        gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS))
+          throw new Error(gl.getProgramInfoLog(p));
+        return p;
+      }
+      const VERT = `#version 300 es
 in vec2 aPos; out vec2 vUv;
 void main(){ vUv=aPos*0.5+0.5; gl_Position=vec4(aPos,0.0,1.0); }`;
 
-const HIST_FRAG = `#version 300 es
+      const HIST_FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D uSource; uniform vec2 uSize;
 in vec2 vUv; out vec4 fragColor;
@@ -265,7 +933,7 @@ void main(){
   fragColor=vec4(lum(c),0.0,0.0,texture(uSource,uv).a);
 }`;
 
-const MAIN_FRAG = `#version 300 es
+      const MAIN_FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D uSource;
 uniform sampler2D uHistLut;
@@ -374,94 +1042,160 @@ void main(){
   }
   fragColor=vec4(mix(bg,fragColor.rgb,a),1.0);
 }`;
-function initGL(){
-  gl=canvas.getContext("webgl2",{alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:true});
-  if(!gl) throw new Error("WebGL2を利用できません。Chrome/Edgeのハードウェアアクセラレーションを確認してください。");
-  mainProgram=program(VERT,MAIN_FRAG); histProgram=program(VERT,HIST_FRAG);
-  const vao=gl.createVertexArray(); gl.bindVertexArray(vao);
-  const vbo=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-  for(const p of [mainProgram,histProgram]){
-    const loc=gl.getAttribLocation(p,"aPos"); gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  }
-  gl.useProgram(mainProgram);
-  sourceTexture=makeTexture(); histLutTexture=makeTexture();
-  histTexture=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,histTexture);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  histFbo=gl.createFramebuffer();
-  outputReady=true;
-}
-function makeTexture(){
-  const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  return t;
-}
-function resizeTargets(w,h){
-  if(w===currentW&&h===currentH)return;
-  currentW=w;currentH=h;canvas.width=w;canvas.height=h;
-  const hw=Math.max(1,Math.ceil(w/2)),hh=Math.max(1,Math.ceil(h/2));
-  gl.bindTexture(gl.TEXTURE_2D,histTexture);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,hw,hh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,histFbo);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,histTexture,0);
-  histPixels=new Uint8Array(hw*hh*4);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  currentHistKey="";
-}
-function targetWidth(naturalW){
-  const cap=Math.max(240,Math.min(3840,Number(state.res)||3840));
-  return state.resAutoMode==="manual"?cap:Math.max(240,Math.min(cap,Math.round(naturalW||1280)));
-}
-let orient=[1,0,0,1];
-const sampleCanvas=document.createElement("canvas");
-let frame={type:"orig",w:0,h:0,fit:"cover"};
-function frameSize(nw,nh){
-  if(frame.type==="px")return[frame.w,frame.h];
-  const [rw,rh]=frame.type==="ratio"?[frame.w,frame.h]:[nw,nh];
-  let w=targetWidth(nw),h=w*rh/rw;
-  if(frame.type==="ratio"&&h>3840){w*=3840/h;h=3840;}
-  return[Math.max(1,Math.round(w)),Math.max(1,Math.round(h))];
-}
-function captureSource(){
-  let source;
-  if(sourceType==="panorama"&&panoramaActive)source=$("panoramaCanvas");
-  else if(sourceType==="image"&&staticImage)source=staticImage;
-  else if((sourceType==="video"||sourceType==="live")&&videoEl.readyState>=2&&videoEl.videoWidth>0)source=videoEl;
-  else if(sourceType==="sample")source=sampleCanvas;
-  else return false;
-  let nw=source.videoWidth||source.naturalWidth||source.width||1280;
-  let nh=source.videoHeight||source.naturalHeight||source.height||720;
-  const [a,b,c,d]=sourceType==="panorama"?[1,0,0,1]:orient,swap=a===0;
-  if(swap)[nw,nh]=[nh,nw];
-  const [w,h]=frameSize(nw,nh);
-  if(workCanvas.width!==w||workCanvas.height!==h){workCanvas.width=w;workCanvas.height=h;}
-  let sx=w/nw,sy=h/nh;
-  if(frame.type!=="orig"&&frame.fit!=="stretch")sx=sy=(frame.fit==="cover"?Math.max:Math.min)(sx,sy);
-  const dw=swap?nh*sy:nw*sx,dh=swap?nw*sx:nh*sy;
-  workCtx.setTransform(1,0,0,1,0,0);workCtx.clearRect(0,0,w,h);
-  workCtx.setTransform(a,c,b,d,w/2,h/2);workCtx.drawImage(source,-dw/2,-dh/2,dw,dh);
-  workCtx.setTransform(1,0,0,1,0,0);
-  resizeTargets(w,h);
-  return true;
-}
-const workCanvas=document.createElement("canvas");
-const workCtx=workCanvas.getContext("2d");
+      function initGL() {
+        gl = canvas.getContext("webgl2", {
+          alpha: true,
+          premultipliedAlpha: false,
+          antialias: false,
+          preserveDrawingBuffer: true,
+        });
+        if (!gl)
+          throw new Error(
+            "WebGL2を利用できません。Chrome/Edgeのハードウェアアクセラレーションを確認してください。",
+          );
+        mainProgram = program(VERT, MAIN_FRAG);
+        histProgram = program(VERT, HIST_FRAG);
+        const vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        const vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+          gl.STATIC_DRAW,
+        );
+        for (const p of [mainProgram, histProgram]) {
+          const loc = gl.getAttribLocation(p, "aPos");
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        }
+        gl.useProgram(mainProgram);
+        sourceTexture = makeTexture();
+        histLutTexture = makeTexture();
+        histTexture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, histTexture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        histFbo = gl.createFramebuffer();
+        outputReady = true;
+      }
+      function makeTexture() {
+        const t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return t;
+      }
+      function resizeTargets(w, h) {
+        if (w === currentW && h === currentH) return;
+        currentW = w;
+        currentH = h;
+        canvas.width = w;
+        canvas.height = h;
+        const hw = Math.max(1, Math.ceil(w / 2)),
+          hh = Math.max(1, Math.ceil(h / 2));
+        gl.bindTexture(gl.TEXTURE_2D, histTexture);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA8,
+          hw,
+          hh,
+          0,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          null,
+        );
+        gl.bindFramebuffer(gl.FRAMEBUFFER, histFbo);
+        gl.framebufferTexture2D(
+          gl.FRAMEBUFFER,
+          gl.COLOR_ATTACHMENT0,
+          gl.TEXTURE_2D,
+          histTexture,
+          0,
+        );
+        histPixels = new Uint8Array(hw * hh * 4);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        currentHistKey = "";
+      }
+      function targetWidth(naturalW) {
+        const cap = Math.max(240, Math.min(3840, Number(state.res) || 3840));
+        return state.resAutoMode === "manual"
+          ? cap
+          : Math.max(240, Math.min(cap, Math.round(naturalW || 1280)));
+      }
+      let orient = [1, 0, 0, 1];
+      const sampleCanvas = document.createElement("canvas");
+      let frame = { type: "orig", w: 0, h: 0, fit: "cover" };
+      function frameSize(nw, nh) {
+        if (frame.type === "px") return [frame.w, frame.h];
+        const [rw, rh] = frame.type === "ratio" ? [frame.w, frame.h] : [nw, nh];
+        let w = targetWidth(nw),
+          h = (w * rh) / rw;
+        if (frame.type === "ratio" && h > 3840) {
+          w *= 3840 / h;
+          h = 3840;
+        }
+        return [Math.max(1, Math.round(w)), Math.max(1, Math.round(h))];
+      }
+      function captureSource() {
+        let source;
+        if (sourceType === "panorama" && panoramaActive)
+          source = $("panoramaCanvas");
+        else if (sourceType === "image" && staticImage) source = staticImage;
+        else if (
+          (sourceType === "video" || sourceType === "live") &&
+          videoEl.readyState >= 2 &&
+          videoEl.videoWidth > 0
+        )
+          source = videoEl;
+        else if (sourceType === "sample") source = sampleCanvas;
+        else return false;
+        let nw =
+          source.videoWidth || source.naturalWidth || source.width || 1280;
+        let nh =
+          source.videoHeight || source.naturalHeight || source.height || 720;
+        const [a, b, c, d] = sourceType === "panorama" ? [1, 0, 0, 1] : orient,
+          swap = a === 0;
+        if (swap) [nw, nh] = [nh, nw];
+        const [w, h] = frameSize(nw, nh);
+        if (workCanvas.width !== w || workCanvas.height !== h) {
+          workCanvas.width = w;
+          workCanvas.height = h;
+        }
+        let sx = w / nw,
+          sy = h / nh;
+        if (frame.type !== "orig" && frame.fit !== "stretch")
+          sx = sy = (frame.fit === "cover" ? Math.max : Math.min)(sx, sy);
+        const dw = swap ? nh * sy : nw * sx,
+          dh = swap ? nw * sx : nh * sy;
+        workCtx.setTransform(1, 0, 0, 1, 0, 0);
+        workCtx.clearRect(0, 0, w, h);
+        workCtx.setTransform(a, c, b, d, w / 2, h / 2);
+        workCtx.drawImage(source, -dw / 2, -dh / 2, dw, dh);
+        workCtx.setTransform(1, 0, 0, 1, 0, 0);
+        resizeTargets(w, h);
+        return true;
+      }
+      const workCanvas = document.createElement("canvas");
+      const workCtx = workCanvas.getContext("2d");
 
-function initPanoramaGL(){
-  const pc=$("panoramaCanvas");
-  panoGL=pc.getContext("webgl2",{alpha:false,antialias:false,preserveDrawingBuffer:true});
-  if(!panoGL) throw new Error("360°表示用WebGL2を初期化できません");
-  const vs=`#version 300 es
+      function initPanoramaGL() {
+        const pc = $("panoramaCanvas");
+        panoGL = pc.getContext("webgl2", {
+          alpha: false,
+          antialias: false,
+          preserveDrawingBuffer: true,
+        });
+        if (!panoGL) throw new Error("360°表示用WebGL2を初期化できません");
+        const vs = `#version 300 es
   in vec2 aPos; out vec2 vUv;
   void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}`;
-  const fs=`#version 300 es
+        const fs = `#version 300 es
   precision highp float;
   uniform sampler2D uPanorama;
   uniform vec2 uResolution;
@@ -475,324 +1209,877 @@ function initPanoramaGL(){
     float z=1.0/tan(uFov*0.5);
     vec3 d=normalize(vec3(p.x,-p.y,z));
     float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPitch),sp=sin(uPitch);
-    d=vec3(cy*d.x+sy*d.z,d.y,-sy*d.x+cy*d.z);
     d=vec3(d.x,cp*d.y-sp*d.z,sp*d.y+cp*d.z);
+    d=vec3(cy*d.x+sy*d.z,d.y,-sy*d.x+cy*d.z);
     d=uSphere*d;
     float longitude=atan(d.x,d.z);
     float latitude=asin(clamp(d.y,-1.0,1.0));
     vec2 uv=vec2(longitude/(2.0*PI)+0.5,0.5-latitude/PI);
     fragColor=vec4(texture(uPanorama,uv).rgb,1.0);
   }`;
-  function make(type,code){
-    const s=panoGL.createShader(type);panoGL.shaderSource(s,code);panoGL.compileShader(s);
-    if(!panoGL.getShaderParameter(s,panoGL.COMPILE_STATUS))throw new Error(panoGL.getShaderInfoLog(s));
-    return s;
-  }
-  panoProgram=panoGL.createProgram();
-  panoGL.attachShader(panoProgram,make(panoGL.VERTEX_SHADER,vs));
-  panoGL.attachShader(panoProgram,make(panoGL.FRAGMENT_SHADER,fs));
-  panoGL.linkProgram(panoProgram);
-  if(!panoGL.getProgramParameter(panoProgram,panoGL.LINK_STATUS))throw new Error(panoGL.getProgramInfoLog(panoProgram));
-  const vao=panoGL.createVertexArray();panoGL.bindVertexArray(vao);
-  const b=panoGL.createBuffer();panoGL.bindBuffer(panoGL.ARRAY_BUFFER,b);
-  panoGL.bufferData(panoGL.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),panoGL.STATIC_DRAW);
-  const loc=panoGL.getAttribLocation(panoProgram,"aPos");panoGL.enableVertexAttribArray(loc);panoGL.vertexAttribPointer(loc,2,panoGL.FLOAT,false,0,0);
-  panoTexture=panoGL.createTexture();panoGL.bindTexture(panoGL.TEXTURE_2D,panoTexture);
-  panoGL.texParameteri(panoGL.TEXTURE_2D,panoGL.TEXTURE_MIN_FILTER,panoGL.LINEAR);
-  panoGL.texParameteri(panoGL.TEXTURE_2D,panoGL.TEXTURE_MAG_FILTER,panoGL.LINEAR);
-  panoGL.texParameteri(panoGL.TEXTURE_2D,panoGL.TEXTURE_WRAP_S,panoGL.REPEAT);
-  panoGL.texParameteri(panoGL.TEXTURE_2D,panoGL.TEXTURE_WRAP_T,panoGL.CLAMP_TO_EDGE);
-}
-const IDENT3=[1,0,0,0,1,0,0,0,1];
-let sphere=IDENT3.slice();
-const mul3=(m,n)=>m.map((_,i)=>{const r=i-i%3,c=i%3;return m[r]*n[c]+m[r+1]*n[c+3]+m[r+2]*n[c+6];});
-const tr3=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]];
-function turnSphere([p,q,r,t]){
-  const cy=Math.cos(panoYaw),sy=Math.sin(panoYaw),cp=Math.cos(panoPitch),sp=Math.sin(panoPitch);
-  const view=mul3([1,0,0,0,cp,-sp,0,sp,cp],[cy,0,sy,0,1,0,-sy,0,cy]);
-  sphere=mul3(sphere,mul3(view,mul3(tr3([p,q,0,r,t,0,0,0,1]),tr3(view))));
-}
-function renderPanorama(){
-  if(!panoramaImage||!panoGL)return;
-  const pc=$("panoramaCanvas");
-  const w=targetWidth(3840),h=Math.max(1,Math.round(w*9/16));
-  if(pc.width!==w||pc.height!==h){pc.width=w;pc.height=h;}
-  panoGL.viewport(0,0,w,h);panoGL.useProgram(panoProgram);
-  panoGL.activeTexture(panoGL.TEXTURE0);panoGL.bindTexture(panoGL.TEXTURE_2D,panoTexture);
-  panoGL.pixelStorei(panoGL.UNPACK_FLIP_Y_WEBGL,true);
-  panoGL.texImage2D(panoGL.TEXTURE_2D,0,panoGL.RGBA,panoGL.RGBA,panoGL.UNSIGNED_BYTE,panoramaImage);
-  panoGL.uniform1i(panoGL.getUniformLocation(panoProgram,"uPanorama"),0);
-  panoGL.uniform2f(panoGL.getUniformLocation(panoProgram,"uResolution"),w,h);
-  panoGL.uniform1f(panoGL.getUniformLocation(panoProgram,"uYaw"),panoYaw);
-  panoGL.uniform1f(panoGL.getUniformLocation(panoProgram,"uPitch"),panoPitch);
-  panoGL.uniform1f(panoGL.getUniformLocation(panoProgram,"uFov"),panoFov);
-  panoGL.uniformMatrix3fv(panoGL.getUniformLocation(panoProgram,"uSphere"),true,sphere);
-  panoGL.drawArrays(panoGL.TRIANGLE_STRIP,0,4);
-}
-function loadPanorama(file){
-  if(!file||!file.type.startsWith("image/"))return;
-  const url=URL.createObjectURL(file),img=new Image();
-  img.onload=()=>{
-    panoramaImage=img;panoramaActive=true;sourceType="panorama";
-    panoYaw=0;panoPitch=0;panoFov=1.15;
-    renderPanorama();currentHistKey="";
-    statusBar.textContent=`360°画像表示中：${file.name} | ドラッグで視点操作`;
-    startLoop();
-    URL.revokeObjectURL(url);
-  };
-  img.onerror=()=>{statusBar.textContent="360°画像を読み込めませんでした";URL.revokeObjectURL(url);};
-  img.src=url;
-}
-function setupPanoramaControls(){
-  const pc=canvas;
-  pc.style.touchAction="none";pc.style.cursor="grab";
-  pc.addEventListener("pointerdown",e=>{panoDragging=true;pc.style.cursor="grabbing";panoLastX=e.clientX;panoLastY=e.clientY;pc.setPointerCapture(e.pointerId);});
-  pc.addEventListener("pointermove",e=>{
-    if(!panoDragging||!panoramaActive)return;
-    const dx=e.clientX-panoLastX,dy=e.clientY-panoLastY;panoLastX=e.clientX;panoLastY=e.clientY;
-    panoYaw-=dx*0.004;panoPitch=Math.max(-1.45,Math.min(1.45,panoPitch+dy*0.004));
-    renderPanorama();renderFrame();
-  });
-  const stop=()=>{panoDragging=false;pc.style.cursor="grab";};
-  pc.addEventListener("pointerup",stop);pc.addEventListener("pointercancel",stop);
-  pc.addEventListener("wheel",e=>{
-    if(!panoramaActive)return;e.preventDefault();
-    panoFov=Math.max(0.45,Math.min(1.8,panoFov+Math.sign(e.deltaY)*0.07));
-    renderPanorama();renderFrame();
-  },{passive:false});
-  $("panoInput").addEventListener("change",e=>loadPanorama(e.target.files[0]));
-  $("panoResetBtn").addEventListener("click",()=>{
-    panoYaw=0;panoPitch=0;panoFov=1.15;renderPanorama();renderFrame();
-  });
-}
-
-function buildHistogramLut(){
-  const mode=state.histNormMode,s=Math.max(0,Math.min(1,Number(state.histNormStrength)));
-  const key=`${mode}|${s}|${currentW}x${currentH}`;
-  if(key===currentHistKey)return;
-  currentHistKey=key;
-  for(let i=0;i<256;i++)histLut[i]=i;
-  if(mode==="none"||s<=0)return;
-  gl.bindFramebuffer(gl.FRAMEBUFFER,histFbo);
-  gl.viewport(0,0,Math.ceil(currentW/2),Math.ceil(currentH/2));
-  gl.useProgram(histProgram);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sourceTexture);
-  gl.uniform1i(gl.getUniformLocation(histProgram,"uSource"),0);
-  gl.uniform2f(gl.getUniformLocation(histProgram,"uSize"),currentW,currentH);
-  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  gl.readPixels(0,0,Math.ceil(currentW/2),Math.ceil(currentH/2),gl.RGBA,gl.UNSIGNED_BYTE,histPixels);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  const hist=new Uint32Array(256);let count=0;
-  for(let i=0;i<histPixels.length;i+=4){if(histPixels[i+3]<8)continue;hist[histPixels[i]]++;count++;}
-  if(!count)return;
-  if(mode==="percentile"){
-    const loT=count*.01,hiT=count*.99;let acc=0,lo=0,hi=255;
-    for(let b=0;b<256;b++){acc+=hist[b];if(acc>=loT){lo=b;break;}}
-    acc=0;for(let b=0;b<256;b++){acc+=hist[b];if(acc>=hiT){hi=b;break;}}
-    const inv=255/Math.max(1,hi-lo)*s,keep=1-s;
-    for(let b=0;b<256;b++)histLut[b]=Math.round((b*keep+Math.min(255*s,Math.max(0,(b-lo)*inv)))*255/255);
-  }else if(mode==="equalize"){
-    let acc=0,minB=0;while(minB<255&&hist[minB]===0)minB++;
-    const cdf=new Uint32Array(256);for(let b=0;b<256;b++){acc+=hist[b];cdf[b]=acc;}
-    const cmin=cdf[minB],den=Math.max(1,count-cmin),scale=255/den*s,keep=1-s;
-    for(let b=0;b<256;b++){const eq=b<minB?0:Math.min(255*s,Math.max(0,(cdf[b]-cmin)*scale));histLut[b]=Math.round(b*keep+eq);}
-  }
-  gl.bindTexture(gl.TEXTURE_2D,histLutTexture);
-  const lutRGBA=new Uint8Array(256*4);
-  for(let i=0;i<256;i++){lutRGBA[i*4]=histLut[i];lutRGBA[i*4+1]=histLut[i];lutRGBA[i*4+2]=histLut[i];lutRGBA[i*4+3]=255;}
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,lutRGBA);
-}
-function getRenderModeValue(){
-  if(state.colorMode==="monoPosterLine")return 2;
-  if(state.colorMode==="mono")return 1;
-  return 0;
-}
-function renderFrame(){
-  if(!outputReady||!captureSource())return;
-  const t0=performance.now();
-  gl.bindTexture(gl.TEXTURE_2D,sourceTexture);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,workCanvas);
-  if(sourceType==="video"||sourceType==="live")currentHistKey="";
-  buildHistogramLut();
-  const p=mainProgram;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,currentW,currentH);gl.useProgram(p);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sourceTexture);
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,histLutTexture);
-  const u=(name)=>gl.getUniformLocation(p,name);
-  gl.uniform1i(u("uSource"),0);gl.uniform1i(u("uHistLut"),1);
-  gl.uniform2f(u("uTexel"),1/currentW,1/currentH);
-  gl.uniform1f(u("uGain"),Number(state.gain));
-  gl.uniform1f(u("uSatWeight"),Number(state.satWeight));
-  gl.uniform1f(u("uAxis45Weight"),Number(state.axis45Weight));
-  gl.uniform1f(u("uThresh"),Number(state.thresh));
-  gl.uniform1f(u("uLevels"),state.levelsOff==="1"?0:Number(state.levels));
-  gl.uniform1f(u("uTemp"),Number(state.temp)/100);
-  gl.uniform1f(u("uBright"),Number(state.outBright));
-  gl.uniform1f(u("uOutSat"),Number(state.outSat));
-  gl.uniform1f(u("uRenderMode"),getRenderModeValue());
-  gl.uniform1f(u("uMonoPosterMix"),Number(state.monoPosterMix));
-  gl.uniform1f(u("uApplyHist"),state.histNormMode!=="none"&&Number(state.histNormStrength)>0?1:0);
-  const hex=parseInt(state.bgColor.slice(1),16);
-  gl.uniform3f(u("uBgColor"),(hex>>16&255)/255,(hex>>8&255)/255,(hex&255)/255);
-  gl.uniform1f(u("uAlphaMode"),{keep:0,color:1,image:bgTexture?2:1}[state.alphaMode]);
-  const r=bgTexture?(currentW/currentH)/bgAspect:1;
-  gl.uniform2f(u("uBgScale"),Math.min(1,r),Math.min(1,1/r));
-  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,bgTexture);gl.uniform1i(u("uBg"),2);
-  gl.activeTexture(gl.TEXTURE0);
-  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  const ms=performance.now()-t0;
-  if(sourceType==="video"||sourceType==="live"){
-    const now=performance.now(),dt=lastTick?now-lastTick:ms;lastTick=now;
-    const inst=1000/Math.max(1,dt);fps=fps?fps*.82+inst*.18:inst;
-  }
-  const prefix=statusBar.textContent.split(" | ")[0];
-  statusBar.textContent=`${prefix} | GPU ${currentW}×${currentH}px | ${ms.toFixed(1)}ms${sourceType==="video"||sourceType==="live"?` (${fps.toFixed(1)}fps)`:""}`;
-}
-function startLoop(){
-  cancelAnimationFrame(rafId);lastVideoTime=-1;
-  const tick=()=>{
-    if(sourceType==="video"||sourceType==="live"){
-      if(videoEl.readyState>=2 && videoEl.currentTime!==lastVideoTime){
-        lastVideoTime=videoEl.currentTime;renderFrame();
+        function make(type, code) {
+          const s = panoGL.createShader(type);
+          panoGL.shaderSource(s, code);
+          panoGL.compileShader(s);
+          if (!panoGL.getShaderParameter(s, panoGL.COMPILE_STATUS))
+            throw new Error(panoGL.getShaderInfoLog(s));
+          return s;
+        }
+        panoProgram = panoGL.createProgram();
+        panoGL.attachShader(panoProgram, make(panoGL.VERTEX_SHADER, vs));
+        panoGL.attachShader(panoProgram, make(panoGL.FRAGMENT_SHADER, fs));
+        panoGL.linkProgram(panoProgram);
+        if (!panoGL.getProgramParameter(panoProgram, panoGL.LINK_STATUS))
+          throw new Error(panoGL.getProgramInfoLog(panoProgram));
+        const vao = panoGL.createVertexArray();
+        panoGL.bindVertexArray(vao);
+        const b = panoGL.createBuffer();
+        panoGL.bindBuffer(panoGL.ARRAY_BUFFER, b);
+        panoGL.bufferData(
+          panoGL.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+          panoGL.STATIC_DRAW,
+        );
+        const loc = panoGL.getAttribLocation(panoProgram, "aPos");
+        panoGL.enableVertexAttribArray(loc);
+        panoGL.vertexAttribPointer(loc, 2, panoGL.FLOAT, false, 0, 0);
+        panoTexture = panoGL.createTexture();
+        panoGL.bindTexture(panoGL.TEXTURE_2D, panoTexture);
+        panoGL.texParameteri(
+          panoGL.TEXTURE_2D,
+          panoGL.TEXTURE_MIN_FILTER,
+          panoGL.LINEAR,
+        );
+        panoGL.texParameteri(
+          panoGL.TEXTURE_2D,
+          panoGL.TEXTURE_MAG_FILTER,
+          panoGL.LINEAR,
+        );
+        panoGL.texParameteri(
+          panoGL.TEXTURE_2D,
+          panoGL.TEXTURE_WRAP_S,
+          panoGL.REPEAT,
+        );
+        panoGL.texParameteri(
+          panoGL.TEXTURE_2D,
+          panoGL.TEXTURE_WRAP_T,
+          panoGL.CLAMP_TO_EDGE,
+        );
       }
-      rafId=requestAnimationFrame(tick);
-    }else renderFrame();
-  };
-  rafId=requestAnimationFrame(tick);
-}
-function stopStream(){
-  const s=videoEl.srcObject;if(s&&s.getTracks)s.getTracks().forEach(t=>t.stop());
-  videoEl.srcObject=null;videoEl.pause();
-  $("cameraBtn").classList.remove("active");$("screenBtn").classList.remove("active");
-}
-function loadDefaultSample(){
-  stopStream();cancelAnimationFrame(rafId);sourceType="sample";
-  const w=targetWidth(1280),h=Math.round(w*.5625);
-  workCanvas.width=w;workCanvas.height=h;workCtx.fillStyle="#172030";workCtx.fillRect(0,0,w,h);
-  workCtx.fillStyle="#38bdf8";workCtx.beginPath();workCtx.arc(w*.34,h*.5,h*.24,0,Math.PI*2);workCtx.fill();
-  workCtx.fillStyle="#f472b6";workCtx.fillRect(w*.55,h*.26,w*.24,h*.48);
-  sampleCanvas.width=w;sampleCanvas.height=h;sampleCanvas.getContext("2d").drawImage(workCanvas,0,0);
-  statusBar.textContent="サンプル表示中（WebGL2 GPU処理）";renderFrame();
-}
-let bgTexture=null,bgAspect=1;
-$("bgInput").addEventListener("change",e=>{
-  const file=e.target.files[0];if(!file)return;
-  const url=URL.createObjectURL(file),img=new Image();
-  img.onload=()=>{
-    const k=Math.min(1,3840/Math.max(img.width,img.height)),c=document.createElement("canvas");
-    c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
-    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    gl.activeTexture(gl.TEXTURE2);
-    if(!bgTexture)bgTexture=makeTexture();else gl.bindTexture(gl.TEXTURE_2D,bgTexture);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
-    gl.activeTexture(gl.TEXTURE0);
-    bgAspect=c.width/c.height;state.alphaMode="image";syncUI();renderFrame();URL.revokeObjectURL(url);
-  };
-  img.src=url;
-});
-const boundKeys=["colorMode","monoPosterMix","thresh","gain","levels","levelsOff","temp","alphaMode","bgColor","satWeight","axis45Weight","outBright","outSat","resAutoMode","res","histNormMode","histNormStrength"];
-function fmtVal(k,v){const n=Number(v);if(["monoPosterMix","satWeight","axis45Weight","outSat","histNormStrength"].includes(k))return n.toFixed(2);if(k==="gain")return n.toFixed(1);return String(Math.round(n));}
-function syncUI(){$("levels").disabled=$("levelsNum").disabled=state.levelsOff==="1";for(const k of boundKeys){const c=$(k),n=$(k+"Num");if(c)c.value=String(state[k]);if(n&&document.activeElement!==n)n.value=fmtVal(k,state[k]);}}
-for(const key of boundKeys){
-  const ctrl=$(key),num=$(key+"Num");
-  if(ctrl)ctrl.addEventListener("input",()=>{state[key]=ctrl.value;syncUI();currentHistKey="";if(sourceType==="image"||sourceType==="sample"||sourceType==="panorama")renderFrame();});
-  if(num)num.addEventListener("change",()=>{const v=Number(num.value);if(!Number.isFinite(v)){syncUI();return;}const min=Number(ctrl.min),max=Number(ctrl.max);state[key]=String(Math.max(min,Math.min(max,v)));syncUI();currentHistKey="";if(sourceType==="image"||sourceType==="sample"||sourceType==="panorama")renderFrame();});
-}
-$("restoreBestBtn").addEventListener("click",()=>{Object.assign(state,BEST_PRESET);currentHistKey="";syncUI();presetStatus.textContent="bestプリセットに戻しました";if(sourceType==="image"||sourceType==="sample"||sourceType==="panorama")renderFrame();});
-$("exportBestJsonBtn").addEventListener("click",()=>{
-  const blob=new Blob([JSON.stringify({app:"best_studio_webgl2",version:10,exportedAt:new Date().toISOString(),settings:{...state}},null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="best.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  presetStatus.textContent="best.json を書き出しました";
-});
-$("fileInput").addEventListener("change",e=>{
-  const file=e.target.files[0];if(!file)return;panoramaActive=false;stopStream();cancelAnimationFrame(rafId);
-  const url=URL.createObjectURL(file);
-  if(file.type.startsWith("video/")){
-    sourceType="video";videoEl.src=url;
-    videoEl.play().then(()=>{statusBar.textContent=`動画再生中：${file.name}`;startLoop();}).catch(()=>statusBar.textContent="動画の再生を開始できませんでした");
-  }else{
-    sourceType="image";const img=new Image();img.onload=()=>{staticImage=img;statusBar.textContent=`画像表示中：${file.name}`;currentHistKey="";renderFrame();};img.src=url;
-  }
-});
-async function startLive(getter,btnId,label,errLabel){
-  if(!navigator.mediaDevices||!navigator.mediaDevices[getter]){statusBar.textContent=`この環境では${errLabel}が利用できません`;return;}
-  try{stopStream();const stream=await navigator.mediaDevices[getter]({video:true,audio:false});videoEl.removeAttribute("src");videoEl.srcObject=stream;await videoEl.play();sourceType="live";$(btnId).classList.add("active");statusBar.textContent=label;startLoop();}
-  catch(err){statusBar.textContent=`${errLabel}エラー：${err.message||"権限を確認してください"}`;}
-}
-$("cameraBtn").addEventListener("click",()=>startLive("getUserMedia","cameraBtn","ライブカメラ GPU処理中","カメラ"));
-$("screenBtn").addEventListener("click",()=>startLive("getDisplayMedia","screenBtn","画面共有 GPU処理中","画面共有"));
-$("stopLiveBtn").addEventListener("click",()=>{cancelAnimationFrame(rafId);loadDefaultSample();});
-$("downloadBtn").addEventListener("click",()=>{const a=document.createElement("a");a.download=`best_studio_${canvas.width}x${canvas.height}.png`;a.href=canvas.toDataURL("image/png");a.click();});
+      const IDENT3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+      let sphere = IDENT3.slice();
+      const mul3 = (m, n) =>
+        m.map((_, i) => {
+          const r = i - (i % 3),
+            c = i % 3;
+          return m[r] * n[c] + m[r + 1] * n[c + 3] + m[r + 2] * n[c + 6];
+        });
+      const tr3 = (m) => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
+      function turnSphere([p, q, r, t]) {
+        const cy = Math.cos(panoYaw),
+          sy = Math.sin(panoYaw),
+          cp = Math.cos(panoPitch),
+          sp = Math.sin(panoPitch);
+        const view = mul3(
+          [cy, 0, sy, 0, 1, 0, -sy, 0, cy],
+          [1, 0, 0, 0, cp, -sp, 0, sp, cp],
+        );
+        sphere = mul3(
+          sphere,
+          mul3(view, mul3(tr3([p, q, 0, r, t, 0, 0, 0, 1]), tr3(view))),
+        );
+      }
+      function renderPanorama() {
+        if (!panoramaImage || !panoGL) return;
+        const pc = $("panoramaCanvas");
+        const w = targetWidth(3840),
+          h = Math.max(1, Math.round((w * 9) / 16));
+        if (pc.width !== w || pc.height !== h) {
+          pc.width = w;
+          pc.height = h;
+        }
+        panoGL.viewport(0, 0, w, h);
+        panoGL.useProgram(panoProgram);
+        panoGL.activeTexture(panoGL.TEXTURE0);
+        panoGL.bindTexture(panoGL.TEXTURE_2D, panoTexture);
+        panoGL.pixelStorei(panoGL.UNPACK_FLIP_Y_WEBGL, true);
+        panoGL.texImage2D(
+          panoGL.TEXTURE_2D,
+          0,
+          panoGL.RGBA,
+          panoGL.RGBA,
+          panoGL.UNSIGNED_BYTE,
+          panoramaImage,
+        );
+        panoGL.uniform1i(
+          panoGL.getUniformLocation(panoProgram, "uPanorama"),
+          0,
+        );
+        panoGL.uniform2f(
+          panoGL.getUniformLocation(panoProgram, "uResolution"),
+          w,
+          h,
+        );
+        panoGL.uniform1f(
+          panoGL.getUniformLocation(panoProgram, "uYaw"),
+          panoYaw,
+        );
+        panoGL.uniform1f(
+          panoGL.getUniformLocation(panoProgram, "uPitch"),
+          panoPitch,
+        );
+        panoGL.uniform1f(
+          panoGL.getUniformLocation(panoProgram, "uFov"),
+          panoFov,
+        );
+        panoGL.uniformMatrix3fv(
+          panoGL.getUniformLocation(panoProgram, "uSphere"),
+          true,
+          sphere,
+        );
+        panoGL.drawArrays(panoGL.TRIANGLE_STRIP, 0, 4);
+      }
+      function loadPanorama(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const url = URL.createObjectURL(file),
+          img = new Image();
+        img.onload = () => {
+          panoramaImage = img;
+          panoramaActive = true;
+          sourceType = "panorama";
+          panoYaw = 0;
+          panoPitch = 0;
+          panoFov = 1.15;
+          renderPanorama();
+          currentHistKey = "";
+          statusBar.textContent = `360°画像表示中：${file.name} | ドラッグで視点操作`;
+          startLoop();
+          URL.revokeObjectURL(url);
+        };
+        img.onerror = () => {
+          statusBar.textContent = "360°画像を読み込めませんでした";
+          URL.revokeObjectURL(url);
+        };
+        img.src = url;
+      }
+      function setupPanoramaControls() {
+        const pc = canvas;
+        pc.style.touchAction = "none";
+        pc.style.cursor = "grab";
+        pc.addEventListener("pointerdown", (e) => {
+          panoDragging = true;
+          pc.style.cursor = "grabbing";
+          panoLastX = e.clientX;
+          panoLastY = e.clientY;
+          pc.setPointerCapture(e.pointerId);
+        });
+        pc.addEventListener("pointermove", (e) => {
+          if (!panoDragging || !panoramaActive) return;
+          const dx = e.clientX - panoLastX,
+            dy = e.clientY - panoLastY;
+          panoLastX = e.clientX;
+          panoLastY = e.clientY;
+          panoYaw -= dx * 0.004;
+          panoPitch = Math.max(-1.55, Math.min(1.55, panoPitch + dy * 0.004));
+          renderPanorama();
+          renderFrame();
+        });
+        const stop = () => {
+          panoDragging = false;
+          pc.style.cursor = "grab";
+        };
+        pc.addEventListener("pointerup", stop);
+        pc.addEventListener("pointercancel", stop);
+        pc.addEventListener(
+          "wheel",
+          (e) => {
+            if (!panoramaActive) return;
+            e.preventDefault();
+            panoFov = Math.max(
+              0.45,
+              Math.min(1.8, panoFov + Math.sign(e.deltaY) * 0.07),
+            );
+            renderPanorama();
+            renderFrame();
+          },
+          { passive: false },
+        );
+        $("panoInput").addEventListener("change", (e) =>
+          loadPanorama(e.target.files[0]),
+        );
+        $("panoResetBtn").addEventListener("click", () => {
+          panoYaw = 0;
+          panoPitch = 0;
+          panoFov = 1.15;
+          renderPanorama();
+          renderFrame();
+        });
+      }
 
-function startRecording(){
-  if(!canvas.captureStream||!window.MediaRecorder){
-    statusBar.textContent="このブラウザはCanvas録画に対応していません";return;
-  }
-  if(mediaRecorder&&mediaRecorder.state==="recording")return;
-  try{
-    const fpsTarget=60;
-    recordingStream=canvas.captureStream(fpsTarget);
-    const mimeTypes=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
-    const mimeType=mimeTypes.find(t=>MediaRecorder.isTypeSupported(t))||"";
-    mediaRecorder=new MediaRecorder(recordingStream,mimeType?{mimeType}:undefined);
-    recordedChunks=[];
-    mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
-    mediaRecorder.onstop=()=>{
-      const type=mediaRecorder.mimeType||"video/webm";
-      const blob=new Blob(recordedChunks,{type});
-      const url=URL.createObjectURL(blob),a=document.createElement("a");
-      a.href=url;a.download=`BEST_Studio_${new Date().toISOString().replace(/[:.]/g,"-")}.webm`;
-      a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-      recordingStream&&recordingStream.getTracks().forEach(t=>t.stop());
-      recordingStream=null;recordedChunks=[];
-      $("recordBtn").disabled=false;$("stopRecordBtn").disabled=true;
-      $("recordBtn").classList.remove("recording");$("recordBtn").textContent="● 録画開始";
-      statusBar.textContent="録画を保存しました（WebM）";
-    };
-    mediaRecorder.start(1000);
-    $("recordBtn").disabled=true;$("stopRecordBtn").disabled=false;
-    $("recordBtn").classList.add("recording");$("recordBtn").textContent="● 録画中";
-    statusBar.textContent="録画中：加工後の2D出力をWebMで記録しています";
-  }catch(err){statusBar.textContent=`録画開始エラー：${err.message}`;}
-}
-function stopRecording(){
-  if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();
-}
-$("recordBtn").addEventListener("click",startRecording);
-$("stopRecordBtn").addEventListener("click",stopRecording);
+      function buildHistogramLut() {
+        const mode = state.histNormMode,
+          s = Math.max(0, Math.min(1, Number(state.histNormStrength)));
+        const key = `${mode}|${s}|${currentW}x${currentH}`;
+        if (key === currentHistKey) return;
+        currentHistKey = key;
+        for (let i = 0; i < 256; i++) histLut[i] = i;
+        if (mode === "none" || s <= 0) return;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, histFbo);
+        gl.viewport(0, 0, Math.ceil(currentW / 2), Math.ceil(currentH / 2));
+        gl.useProgram(histProgram);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, sourceTexture);
+        gl.uniform1i(gl.getUniformLocation(histProgram, "uSource"), 0);
+        gl.uniform2f(
+          gl.getUniformLocation(histProgram, "uSize"),
+          currentW,
+          currentH,
+        );
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.readPixels(
+          0,
+          0,
+          Math.ceil(currentW / 2),
+          Math.ceil(currentH / 2),
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          histPixels,
+        );
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        const hist = new Uint32Array(256);
+        let count = 0;
+        for (let i = 0; i < histPixels.length; i += 4) {
+          if (histPixels[i + 3] < 8) continue;
+          hist[histPixels[i]]++;
+          count++;
+        }
+        if (!count) return;
+        if (mode === "percentile") {
+          const loT = count * 0.01,
+            hiT = count * 0.99;
+          let acc = 0,
+            lo = 0,
+            hi = 255;
+          for (let b = 0; b < 256; b++) {
+            acc += hist[b];
+            if (acc >= loT) {
+              lo = b;
+              break;
+            }
+          }
+          acc = 0;
+          for (let b = 0; b < 256; b++) {
+            acc += hist[b];
+            if (acc >= hiT) {
+              hi = b;
+              break;
+            }
+          }
+          const inv = (255 / Math.max(1, hi - lo)) * s,
+            keep = 1 - s;
+          for (let b = 0; b < 256; b++)
+            histLut[b] = Math.round(
+              ((b * keep + Math.min(255 * s, Math.max(0, (b - lo) * inv))) *
+                255) /
+                255,
+            );
+        } else if (mode === "equalize") {
+          let acc = 0,
+            minB = 0;
+          while (minB < 255 && hist[minB] === 0) minB++;
+          const cdf = new Uint32Array(256);
+          for (let b = 0; b < 256; b++) {
+            acc += hist[b];
+            cdf[b] = acc;
+          }
+          const cmin = cdf[minB],
+            den = Math.max(1, count - cmin),
+            scale = (255 / den) * s,
+            keep = 1 - s;
+          for (let b = 0; b < 256; b++) {
+            const eq =
+              b < minB
+                ? 0
+                : Math.min(255 * s, Math.max(0, (cdf[b] - cmin) * scale));
+            histLut[b] = Math.round(b * keep + eq);
+          }
+        }
+        gl.bindTexture(gl.TEXTURE_2D, histLutTexture);
+        const lutRGBA = new Uint8Array(256 * 4);
+        for (let i = 0; i < 256; i++) {
+          lutRGBA[i * 4] = histLut[i];
+          lutRGBA[i * 4 + 1] = histLut[i];
+          lutRGBA[i * 4 + 2] = histLut[i];
+          lutRGBA[i * 4 + 3] = 255;
+        }
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA,
+          256,
+          1,
+          0,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          lutRGBA,
+        );
+      }
+      function getRenderModeValue() {
+        if (state.colorMode === "monoPosterLine") return 2;
+        if (state.colorMode === "mono") return 1;
+        return 0;
+      }
+      let drawLayers = null;
+      function renderFrame() {
+        if (drawLayers) drawLayers();
+        renderRaw();
+      }
+      function renderRaw() {
+        if (!outputReady || !captureSource()) return;
+        const t0 = performance.now();
+        gl.bindTexture(gl.TEXTURE_2D, sourceTexture);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          workCanvas,
+        );
+        if (sourceType === "video" || sourceType === "live")
+          currentHistKey = "";
+        buildHistogramLut();
+        const p = mainProgram;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, currentW, currentH);
+        gl.useProgram(p);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, sourceTexture);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, histLutTexture);
+        const u = (name) => gl.getUniformLocation(p, name);
+        gl.uniform1i(u("uSource"), 0);
+        gl.uniform1i(u("uHistLut"), 1);
+        gl.uniform2f(u("uTexel"), 1 / currentW, 1 / currentH);
+        gl.uniform1f(u("uGain"), Number(state.gain));
+        gl.uniform1f(u("uSatWeight"), Number(state.satWeight));
+        gl.uniform1f(u("uAxis45Weight"), Number(state.axis45Weight));
+        gl.uniform1f(u("uThresh"), Number(state.thresh));
+        gl.uniform1f(
+          u("uLevels"),
+          state.levelsOff === "1" ? 0 : Number(state.levels),
+        );
+        gl.uniform1f(u("uTemp"), Number(state.temp) / 100);
+        gl.uniform1f(u("uBright"), Number(state.outBright));
+        gl.uniform1f(u("uOutSat"), Number(state.outSat));
+        gl.uniform1f(u("uRenderMode"), getRenderModeValue());
+        gl.uniform1f(u("uMonoPosterMix"), Number(state.monoPosterMix));
+        gl.uniform1f(
+          u("uApplyHist"),
+          state.histNormMode !== "none" && Number(state.histNormStrength) > 0
+            ? 1
+            : 0,
+        );
+        const hex = parseInt(state.bgColor.slice(1), 16);
+        gl.uniform3f(
+          u("uBgColor"),
+          ((hex >> 16) & 255) / 255,
+          ((hex >> 8) & 255) / 255,
+          (hex & 255) / 255,
+        );
+        gl.uniform1f(
+          u("uAlphaMode"),
+          { keep: 0, color: 1, image: bgTexture ? 2 : 1 }[state.alphaMode],
+        );
+        const r = bgTexture ? currentW / currentH / bgAspect : 1;
+        gl.uniform2f(u("uBgScale"), Math.min(1, r), Math.min(1, 1 / r));
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, bgTexture);
+        gl.uniform1i(u("uBg"), 2);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        const ms = performance.now() - t0;
+        if (sourceType === "video" || sourceType === "live") {
+          const now = performance.now(),
+            dt = lastTick ? now - lastTick : ms;
+          lastTick = now;
+          const inst = 1000 / Math.max(1, dt);
+          fps = fps ? fps * 0.82 + inst * 0.18 : inst;
+        }
+        const prefix = statusBar.textContent.split(" | ")[0];
+        statusBar.textContent = `${prefix} | GPU ${currentW}×${currentH}px | ${ms.toFixed(1)}ms${sourceType === "video" || sourceType === "live" ? ` (${fps.toFixed(1)}fps)` : ""}`;
+      }
+      function startLoop() {
+        cancelAnimationFrame(rafId);
+        lastVideoTime = -1;
+        const tick = () => {
+          if (sourceType === "video" || sourceType === "live") {
+            if (
+              videoEl.readyState >= 2 &&
+              videoEl.currentTime !== lastVideoTime
+            ) {
+              lastVideoTime = videoEl.currentTime;
+              renderFrame();
+            }
+            rafId = requestAnimationFrame(tick);
+          } else renderFrame();
+        };
+        rafId = requestAnimationFrame(tick);
+      }
+      function stopStream() {
+        const s = videoEl.srcObject;
+        if (s && s.getTracks) s.getTracks().forEach((t) => t.stop());
+        videoEl.srcObject = null;
+        videoEl.pause();
+        $("cameraBtn").classList.remove("active");
+        $("screenBtn").classList.remove("active");
+      }
+      function loadDefaultSample() {
+        stopStream();
+        cancelAnimationFrame(rafId);
+        sourceType = "sample";
+        const w = targetWidth(1280),
+          h = Math.round(w * 0.5625);
+        workCanvas.width = w;
+        workCanvas.height = h;
+        workCtx.fillStyle = "#172030";
+        workCtx.fillRect(0, 0, w, h);
+        workCtx.fillStyle = "#38bdf8";
+        workCtx.beginPath();
+        workCtx.arc(w * 0.34, h * 0.5, h * 0.24, 0, Math.PI * 2);
+        workCtx.fill();
+        workCtx.fillStyle = "#f472b6";
+        workCtx.fillRect(w * 0.55, h * 0.26, w * 0.24, h * 0.48);
+        sampleCanvas.width = w;
+        sampleCanvas.height = h;
+        sampleCanvas.getContext("2d").drawImage(workCanvas, 0, 0);
+        statusBar.textContent = "サンプル表示中（WebGL2 GPU処理）";
+        renderFrame();
+      }
+      let bgTexture = null,
+        bgAspect = 1;
+      $("bgInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file),
+          img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, 3840 / Math.max(img.width, img.height)),
+            c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.width * k));
+          c.height = Math.max(1, Math.round(img.height * k));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          gl.activeTexture(gl.TEXTURE2);
+          if (!bgTexture) bgTexture = makeTexture();
+          else gl.bindTexture(gl.TEXTURE_2D, bgTexture);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+          gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.RGBA,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            c,
+          );
+          gl.activeTexture(gl.TEXTURE0);
+          bgAspect = c.width / c.height;
+          state.alphaMode = "image";
+          syncUI();
+          renderFrame();
+          URL.revokeObjectURL(url);
+        };
+        img.src = url;
+      });
+      const boundKeys = [
+        "colorMode",
+        "monoPosterMix",
+        "thresh",
+        "gain",
+        "levels",
+        "levelsOff",
+        "temp",
+        "alphaMode",
+        "bgColor",
+        "satWeight",
+        "axis45Weight",
+        "outBright",
+        "outSat",
+        "resAutoMode",
+        "res",
+        "histNormMode",
+        "histNormStrength",
+      ];
+      function fmtVal(k, v) {
+        const n = Number(v);
+        if (
+          [
+            "monoPosterMix",
+            "satWeight",
+            "axis45Weight",
+            "outSat",
+            "histNormStrength",
+          ].includes(k)
+        )
+          return n.toFixed(2);
+        if (k === "gain") return n.toFixed(1);
+        return String(Math.round(n));
+      }
+      function syncUI() {
+        $("levels").disabled = $("levelsNum").disabled =
+          state.levelsOff === "1";
+        for (const k of boundKeys) {
+          const c = $(k),
+            n = $(k + "Num");
+          if (c) c.value = String(state[k]);
+          if (n && document.activeElement !== n) n.value = fmtVal(k, state[k]);
+        }
+      }
+      for (const key of boundKeys) {
+        const ctrl = $(key),
+          num = $(key + "Num");
+        if (ctrl)
+          ctrl.addEventListener("input", () => {
+            state[key] = ctrl.value;
+            syncUI();
+            currentHistKey = "";
+            if (
+              sourceType === "image" ||
+              sourceType === "sample" ||
+              sourceType === "panorama"
+            )
+              renderFrame();
+          });
+        if (num)
+          num.addEventListener("change", () => {
+            const v = Number(num.value);
+            if (!Number.isFinite(v)) {
+              syncUI();
+              return;
+            }
+            const min = Number(ctrl.min),
+              max = Number(ctrl.max);
+            state[key] = String(Math.max(min, Math.min(max, v)));
+            syncUI();
+            currentHistKey = "";
+            if (
+              sourceType === "image" ||
+              sourceType === "sample" ||
+              sourceType === "panorama"
+            )
+              renderFrame();
+          });
+      }
+      $("restoreBestBtn").addEventListener("click", () => {
+        Object.assign(state, BEST_PRESET);
+        currentHistKey = "";
+        syncUI();
+        presetStatus.textContent = "bestプリセットに戻しました";
+        if (
+          sourceType === "image" ||
+          sourceType === "sample" ||
+          sourceType === "panorama"
+        )
+          renderFrame();
+      });
+      $("exportBestJsonBtn").addEventListener("click", () => {
+        const blob = new Blob(
+          [
+            JSON.stringify(
+              {
+                app: "best_studio_webgl2",
+                version: 10,
+                exportedAt: new Date().toISOString(),
+                settings: { ...state },
+              },
+              null,
+              2,
+            ),
+          ],
+          { type: "application/json" },
+        );
+        const url = URL.createObjectURL(blob),
+          a = document.createElement("a");
+        a.href = url;
+        a.download = "best.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        presetStatus.textContent = "best.json を書き出しました";
+      });
+      $("fileInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        panoramaActive = false;
+        stopStream();
+        cancelAnimationFrame(rafId);
+        const url = URL.createObjectURL(file);
+        if (file.type.startsWith("video/")) {
+          sourceType = "video";
+          videoEl.src = url;
+          videoEl
+            .play()
+            .then(() => {
+              statusBar.textContent = `動画再生中：${file.name}`;
+              startLoop();
+            })
+            .catch(
+              () =>
+                (statusBar.textContent = "動画の再生を開始できませんでした"),
+            );
+        } else {
+          sourceType = "image";
+          const img = new Image();
+          img.onload = () => {
+            staticImage = img;
+            statusBar.textContent = `画像表示中：${file.name}`;
+            currentHistKey = "";
+            renderFrame();
+          };
+          img.src = url;
+        }
+      });
+      async function startLive(getter, btnId, label, errLabel) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices[getter]) {
+          statusBar.textContent = `この環境では${errLabel}が利用できません`;
+          return;
+        }
+        try {
+          stopStream();
+          const stream = await navigator.mediaDevices[getter]({
+            video: true,
+            audio: false,
+          });
+          videoEl.removeAttribute("src");
+          videoEl.srcObject = stream;
+          await videoEl.play();
+          sourceType = "live";
+          $(btnId).classList.add("active");
+          statusBar.textContent = label;
+          startLoop();
+        } catch (err) {
+          statusBar.textContent = `${errLabel}エラー：${err.message || "権限を確認してください"}`;
+        }
+      }
+      $("cameraBtn").addEventListener("click", () =>
+        startLive(
+          "getUserMedia",
+          "cameraBtn",
+          "ライブカメラ GPU処理中",
+          "カメラ",
+        ),
+      );
+      $("screenBtn").addEventListener("click", () =>
+        startLive(
+          "getDisplayMedia",
+          "screenBtn",
+          "画面共有 GPU処理中",
+          "画面共有",
+        ),
+      );
+      $("stopLiveBtn").addEventListener("click", () => {
+        cancelAnimationFrame(rafId);
+        loadDefaultSample();
+      });
+      $("downloadBtn").addEventListener("click", () => {
+        const a = document.createElement("a");
+        a.download = `best_studio_${canvas.width}x${canvas.height}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+      });
 
-try{initGL();initPanoramaGL();setupPanoramaControls();syncUI();loadDefaultSample();}
-catch(err){statusBar.textContent=`WebGL初期化エラー：${err.message}`;console.error(err);}
-</script>
-<style>
-#bgInput{display:block;max-width:170px;font-size:11px}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;position:sticky;top:-10px;background:var(--cream);padding:6px 0;z-index:2}
-.tabs button{padding:5px 4px;font-size:11px}
-.tabs button[aria-pressed=true]{background:var(--pink)}
-.field-row{font-size:13px}input[type=range]{height:24px}
-[hidden]{display:none!important}
-.guide{display:flex;align-items:flex-end;gap:12px;width:100%}
-.guide svg{width:84px;flex:none;cursor:pointer}
-.guide .status-bar{position:relative;text-align:left;align-self:center}
-.guide .status-bar::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:0;border-right:8px solid var(--ink)}
-.canvas-area.drop{outline:5px dashed var(--pink);outline-offset:-10px}
-.svg-preview-box{width:100%;max-height:58vh;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#d8e3f5 0 25%,#f4f8ff 0 50%) 0 0/18px 18px;border:3px solid var(--ink);border-radius:12px;overflow:auto;padding:8px}
-.svg-preview-box svg{max-width:100%;max-height:52vh;height:auto;width:auto;display:block;background:transparent}
-.svg-view-bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
-.stage-wrap.split #outCanvas,.stage-wrap.split .svg-preview-box{flex:1 1 46%;max-width:48%;max-height:56vh}
-.svg-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.svg-actions .primary{grid-column:1 / -1}
-</style>
-<script>
-(()=>{
-const controls=document.querySelector(".controls"),old=[...controls.querySelectorAll(".section")].slice(1);
-const bar=document.createElement("div");bar.className="tabs";controls.append(bar);
-const field=id=>$(id).closest(".field");
+      function startRecording() {
+        if (!canvas.captureStream || !window.MediaRecorder) {
+          statusBar.textContent = "このブラウザはCanvas録画に対応していません";
+          return;
+        }
+        if (mediaRecorder && mediaRecorder.state === "recording") return;
+        try {
+          const fpsTarget = 60;
+          recordingStream = canvas.captureStream(fpsTarget);
+          const mimeTypes = [
+            "video/webm;codecs=vp9",
+            "video/webm;codecs=vp8",
+            "video/webm",
+          ];
+          const mimeType =
+            mimeTypes.find((t) => MediaRecorder.isTypeSupported(t)) || "";
+          mediaRecorder = new MediaRecorder(
+            recordingStream,
+            mimeType ? { mimeType } : undefined,
+          );
+          recordedChunks = [];
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size) recordedChunks.push(e.data);
+          };
+          mediaRecorder.onstop = () => {
+            const type = mediaRecorder.mimeType || "video/webm";
+            const blob = new Blob(recordedChunks, { type });
+            const url = URL.createObjectURL(blob),
+              a = document.createElement("a");
+            a.href = url;
+            a.download = `BEST_Studio_${new Date().toISOString().replace(/[:.]/g, "-")}.webm`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+            recordingStream &&
+              recordingStream.getTracks().forEach((t) => t.stop());
+            recordingStream = null;
+            recordedChunks = [];
+            $("recordBtn").disabled = false;
+            $("stopRecordBtn").disabled = true;
+            $("recordBtn").classList.remove("recording");
+            $("recordBtn").textContent = "● 録画開始";
+            statusBar.textContent = "録画を保存しました（WebM）";
+          };
+          mediaRecorder.start(1000);
+          $("recordBtn").disabled = true;
+          $("stopRecordBtn").disabled = false;
+          $("recordBtn").classList.add("recording");
+          $("recordBtn").textContent = "● 録画中";
+          statusBar.textContent =
+            "録画中：加工後の2D出力をWebMで記録しています";
+        } catch (err) {
+          statusBar.textContent = `録画開始エラー：${err.message}`;
+        }
+      }
+      function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state !== "inactive")
+          mediaRecorder.stop();
+      }
+      $("recordBtn").addEventListener("click", startRecording);
+      $("stopRecordBtn").addEventListener("click", stopRecording);
 
-// SVGコントロールUIを構築
-const svgPane=document.createElement("div");
-svgPane.innerHTML=`
+      try {
+        initGL();
+        initPanoramaGL();
+        setupPanoramaControls();
+        syncUI();
+        loadDefaultSample();
+      } catch (err) {
+        statusBar.textContent = `WebGL初期化エラー：${err.message}`;
+        console.error(err);
+      }
+    </script>
+    <style>
+      #bgInput {
+        display: block;
+        max-width: 170px;
+        font-size: 11px;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+        position: sticky;
+        top: -10px;
+        background: var(--cream);
+        padding: 6px 0;
+        z-index: 2;
+      }
+      .tabs button {
+        padding: 5px 4px;
+        font-size: 11px;
+      }
+      .tabs button[aria-pressed="true"] {
+        background: var(--pink);
+      }
+      .field-row {
+        font-size: 13px;
+      }
+      input[type="range"] {
+        height: 24px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .guide {
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        width: 100%;
+      }
+      .guide svg {
+        width: 84px;
+        flex: none;
+        cursor: pointer;
+      }
+      .guide .status-bar {
+        position: relative;
+        text-align: left;
+        align-self: center;
+      }
+      .guide .status-bar::before {
+        content: "";
+        position: absolute;
+        left: -9px;
+        top: 50%;
+        margin-top: -6px;
+        border: 6px solid transparent;
+        border-left: 0;
+        border-right: 8px solid var(--ink);
+      }
+      .canvas-area.drop {
+        outline: 5px dashed var(--pink);
+        outline-offset: -10px;
+      }
+      .svg-preview-box {
+        width: 100%;
+        max-height: 58vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: repeating-conic-gradient(#d8e3f5 0 25%, #f4f8ff 0 50%) 0
+          0/18px 18px;
+        border: 3px solid var(--ink);
+        border-radius: 12px;
+        overflow: auto;
+        padding: 8px;
+      }
+      .svg-preview-box svg {
+        max-width: 100%;
+        max-height: 52vh;
+        height: auto;
+        width: auto;
+        display: block;
+        background: transparent;
+      }
+      .svg-view-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+        align-items: center;
+      }
+      .stage-wrap.split #outCanvas,
+      .stage-wrap.split .svg-preview-box {
+        flex: 1 1 46%;
+        max-width: 48%;
+        max-height: 56vh;
+      }
+      .svg-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .svg-actions .primary {
+        grid-column: 1 / -1;
+      }
+    </style>
+    <script>
+      (() => {
+        const controls = document.querySelector(".controls"),
+          old = [...controls.querySelectorAll(".section")].slice(1);
+        const bar = document.createElement("div");
+        bar.className = "tabs";
+        controls.append(bar);
+        const field = (id) => $(id).closest(".field");
+
+        // SVGコントロールUIを構築
+        const svgPane = document.createElement("div");
+        svgPane.innerHTML = `
+  <div class="field"><div class="field-row"><span>塗りの隙間を埋める幅（0でオフ）</span><input type="number" class="num-input" id="svgGap" min="0" max="20" step="0.5" value="0"></div></div>
   <label class="lock"><input type="checkbox" id="svgAuto" checked>SVG解析幅を画像の幅に合わせる</label>
   <div class="field">
     <div class="field-row"><span>SVG解析幅（軽さ調整）</span><div class="field-val-wrap"><input type="number" class="num-input" id="svgWidthNum" min="120" max="960" step="20" value="1600" /><span class="unit-text">px</span></div></div>
@@ -826,325 +2113,570 @@ svgPane.innerHTML=`
   <div class="hint" id="svgInfo" style="margin-top:6px">未生成：「SVGを生成・プレビュー」を押すと、現在の画像をベクターSVGに変換します。</div>
 `;
 
-const panes=[
-  ["基本",["colorMode","levels","temp","outBright","outSat"]],
-  ["線画",["monoPosterMix","thresh","gain","satWeight","axis45Weight"]],
-  ["背景",["alphaMode"]],
-  ["SVG",[]],
-  ["詳細",["resAutoMode","res","histNormMode","histNormStrength"]]
-].map(([name,ids])=>{
-  const pane=name==="SVG"?svgPane:document.createElement("div");
-  const b=document.createElement("button");
-  if(name!=="SVG")ids.forEach(id=>pane.append(field(id)));
-  controls.append(pane);
-  b.textContent=name;bar.append(b);
-  b.onclick=()=>panes.forEach(x=>{x.pane.hidden=x.b!==b;x.b.setAttribute("aria-pressed",x.b===b);});
-  return{pane,b};
-});
-old.forEach(e=>e.remove());bar.remove();
-panes.forEach(({pane,b})=>{pane.className="section";const h=document.createElement("div");h.className="section-title";h.textContent=b.textContent;pane.prepend(h);});
-const widthField=svgPane.querySelector("#svgWidth").closest(".field"),auto=svgPane.querySelector("#svgAuto");
-widthField.hidden=true;auto.onchange=()=>widthField.hidden=auto.checked;
+        const panes = [
+          ["基本", ["colorMode", "levels", "temp", "outBright", "outSat"]],
+          [
+            "線画",
+            ["monoPosterMix", "thresh", "gain", "satWeight", "axis45Weight"],
+          ],
+          ["背景", ["alphaMode"]],
+          ["SVG", []],
+          ["詳細", ["resAutoMode", "res", "histNormMode", "histNormStrength"]],
+        ].map(([name, ids]) => {
+          const pane = name === "SVG" ? svgPane : document.createElement("div");
+          const b = document.createElement("button");
+          if (name !== "SVG") ids.forEach((id) => pane.append(field(id)));
+          controls.append(pane);
+          b.textContent = name;
+          bar.append(b);
+          b.onclick = () =>
+            panes.forEach((x) => {
+              x.pane.hidden = x.b !== b;
+              x.b.setAttribute("aria-pressed", x.b === b);
+            });
+          return { pane, b };
+        });
+        old.forEach((e) => e.remove());
+        bar.remove();
+        panes.forEach(({ pane, b }) => {
+          pane.className = "section";
+          const h = document.createElement("div");
+          h.className = "section-title";
+          h.textContent = b.textContent;
+          pane.prepend(h);
+        });
+        const widthField = svgPane.querySelector("#svgWidth").closest(".field"),
+          auto = svgPane.querySelector("#svgAuto");
+        widthField.hidden = true;
+        auto.onchange = () => (widthField.hidden = auto.checked);
 
-const show=()=>{
-  const m=state.colorMode;
-  field("monoPosterMix").hidden=m!=="monoPosterLine";
-  field("levels").hidden=field("outSat").hidden=m==="mono";
-  field("res").hidden=state.resAutoMode!=="manual";
-  $("bgColor").closest(".field-row").hidden=state.alphaMode!=="color";
-  $("bgInput").closest(".field-row").hidden=state.alphaMode!=="image";
-};
-const sync=syncUI;syncUI=()=>{sync();show();};show();
-controls.querySelectorAll("input[type=range]").forEach(r=>{
-  if(BEST_PRESET[r.id]===undefined)return;
-  r.title="ダブルクリックで初期値に戻す";
-  r.ondblclick=()=>{r.value=BEST_PRESET[r.id];r.dispatchEvent(new Event("input"));};
-});
+        const show = () => {
+          const m = state.colorMode;
+          field("monoPosterMix").hidden = m !== "monoPosterLine";
+          field("levels").hidden = field("outSat").hidden = m === "mono";
+          field("res").hidden = state.resAutoMode !== "manual";
+          $("bgColor").closest(".field-row").hidden =
+            state.alphaMode !== "color";
+          $("bgInput").closest(".field-row").hidden =
+            state.alphaMode !== "image";
+        };
+        const sync = syncUI;
+        syncUI = () => {
+          sync();
+          show();
+        };
+        show();
+        controls.querySelectorAll("input[type=range]").forEach((r) => {
+          if (BEST_PRESET[r.id] === undefined) return;
+          r.title = "ダブルクリックで初期値に戻す";
+          r.ondblclick = () => {
+            r.value = BEST_PRESET[r.id];
+            r.dispatchEvent(new Event("input"));
+          };
+        });
 
-// ドラッグ＆ドロップ、貼り付け
-const area=document.querySelector(".canvas-area");
-const open=f=>{if(!f||!/^(image|video)\//.test(f.type))return;const d=new DataTransfer();d.items.add(f);$("fileInput").files=d.files;$("fileInput").dispatchEvent(new Event("change"));};
-addEventListener("dragover",e=>{e.preventDefault();area.classList.add("drop");});
-addEventListener("dragleave",e=>{if(!e.relatedTarget)area.classList.remove("drop");});
-addEventListener("drop",e=>{e.preventDefault();area.classList.remove("drop");open(e.dataTransfer.files[0]);});
-addEventListener("paste",e=>open(e.clipboardData.files[0]));
+        // ドラッグ＆ドロップ、貼り付け
+        const area = document.querySelector(".canvas-area");
+        const open = (f) => {
+          if (!f || !/^(image|video)\//.test(f.type)) return;
+          const d = new DataTransfer();
+          d.items.add(f);
+          $("fileInput").files = d.files;
+          $("fileInput").dispatchEvent(new Event("change"));
+        };
+        addEventListener("dragover", (e) => {
+          e.preventDefault();
+          area.classList.add("drop");
+        });
+        addEventListener("dragleave", (e) => {
+          if (!e.relatedTarget) area.classList.remove("drop");
+        });
+        addEventListener("drop", (e) => {
+          e.preventDefault();
+          area.classList.remove("drop");
+          open(e.dataTransfer.files[0]);
+        });
+        addEventListener("paste", (e) => open(e.clipboardData.files[0]));
 
-// 別表示プレビュー（WebGL2 / 並べて比較 / SVGのみ）
-const stage=document.querySelector(".stage-wrap");
-const svgBox=document.createElement("div");
-svgBox.className="svg-preview-box";
-svgBox.hidden=true;
-svgBox.innerHTML='<span class="hint">SVGプレビューがここに表示されます</span>';
-stage.append(svgBox);
+        // 別表示プレビュー（WebGL2 / 並べて比較 / SVGのみ）
+        const stage = document.querySelector(".stage-wrap");
+        const svgBox = document.createElement("div");
+        svgBox.className = "svg-preview-box";
+        svgBox.hidden = true;
+        svgBox.innerHTML =
+          '<span class="hint">SVGプレビューがここに表示されます</span>';
+        stage.append(svgBox);
 
-const viewBar=document.createElement("div");
-viewBar.className="svg-view-bar";
-viewBar.innerHTML=`
+        const viewBar = document.createElement("div");
+        viewBar.className = "svg-view-bar";
+        viewBar.innerHTML = `
   <button type="button" data-v="canvas" class="active">WebGL2表示</button>
   <button type="button" data-v="split">SVG並べて表示</button>
   <button type="button" data-v="svg">SVGのみ表示</button>
 `;
-area.append(viewBar);
-const setViewMode=mode=>{
-  viewBar.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.v===mode));
-  stage.classList.toggle("split",mode==="split");
-  canvas.hidden=mode==="svg";
-  svgBox.hidden=mode==="canvas";
-};
-viewBar.querySelectorAll("button").forEach(b=>b.onclick=()=>setViewMode(b.dataset.v));
+        area.append(viewBar);
+        const setViewMode = (mode) => {
+          viewBar
+            .querySelectorAll("button")
+            .forEach((b) => b.classList.toggle("active", b.dataset.v === mode));
+          stage.classList.toggle("split", mode === "split");
+          canvas.hidden = mode === "svg";
+          svgBox.hidden = mode === "canvas";
+        };
+        viewBar
+          .querySelectorAll("button")
+          .forEach((b) => (b.onclick = () => setViewMode(b.dataset.v)));
 
-// 押している間だけ元画像
-const cmp=document.createElement("button");cmp.textContent="長押しで元画像と比較";
-stage.append(workCanvas);workCanvas.hidden=true;
-const peek=on=>{workCanvas.hidden=!on;if(on)canvas.hidden=true;else if(!viewBar.querySelector('[data-v="svg"]').classList.contains("active"))canvas.hidden=false;};
-cmp.onpointerdown=()=>peek(true);["pointerup","pointerleave","pointercancel"].forEach(t=>cmp.addEventListener(t,()=>peek(false)));
-cmp.onkeydown=e=>{if(e.key===" "||e.key==="Enter")peek(true);};cmp.onkeyup=cmp.onblur=()=>peek(false);
-area.append(cmp);
+        // 押している間だけ元画像
+        const cmp = document.createElement("button");
+        cmp.textContent = "長押しで元画像と比較";
+        stage.append(workCanvas);
+        workCanvas.hidden = true;
+        const peek = (on) => {
+          workCanvas.hidden = !on;
+          if (on) canvas.hidden = true;
+          else if (
+            !viewBar
+              .querySelector('[data-v="svg"]')
+              .classList.contains("active")
+          )
+            canvas.hidden = false;
+        };
+        cmp.onpointerdown = () => peek(true);
+        ["pointerup", "pointerleave", "pointercancel"].forEach((t) =>
+          cmp.addEventListener(t, () => peek(false)),
+        );
+        cmp.onkeydown = (e) => {
+          if (e.key === " " || e.key === "Enter") peek(true);
+        };
+        cmp.onkeyup = cmp.onblur = () => peek(false);
+        area.append(cmp);
 
-// SVG生成アルゴリズム（マーチングスクエア輪郭抽出 + Douglas-Peucker単純化 + ベジェ平滑化）
-const linkSvgNum=(id)=>{
-  const r=$(id),n=$(id+"Num");
-  r.addEventListener("input",()=>{n.value=r.value;});
-  n.addEventListener("change",()=>{const v=Math.max(Number(r.min),Math.min(Number(r.max),Number(n.value)||Number(r.value)));r.value=v;n.value=v;});
-};
-["svgWidth","svgColors","svgLineThresh","svgEps"].forEach(linkSvgNum);
+        // SVG生成アルゴリズム（マーチングスクエア輪郭抽出 + Douglas-Peucker単純化 + ベジェ平滑化）
+        const linkSvgNum = (id) => {
+          const r = $(id),
+            n = $(id + "Num");
+          r.addEventListener("input", () => {
+            n.value = r.value;
+          });
+          n.addEventListener("change", () => {
+            const v = Math.max(
+              Number(r.min),
+              Math.min(Number(r.max), Number(n.value) || Number(r.value)),
+            );
+            r.value = v;
+            n.value = v;
+          });
+        };
+        ["svgWidth", "svgColors", "svgLineThresh", "svgEps"].forEach(
+          linkSvgNum,
+        );
 
-function dpSimplify(pts,eps){
-  if(pts.length<3)return pts;
-  const sqEps=eps*eps;
-  const keep=new Uint8Array(pts.length);keep[0]=1;keep[pts.length-1]=1;
-  const stack=[[0,pts.length-1]];
-  while(stack.length){
-    const [s,e]=stack.pop();
-    const ax=pts[s][0],ay=pts[s][1],bx=pts[e][0],by=pts[e][1];
-    const dx=bx-ax,dy=by-ay,lenSq=dx*dx+dy*dy;
-    let maxD=-1,idx=-1;
-    for(let i=s+1;i<e;i++){
-      const px=pts[i][0],py=pts[i][1];
-      let dSq;
-      if(lenSq===0){const ux=px-ax,uy=py-ay;dSq=ux*ux+uy*uy;}
-      else{
-        let t=((px-ax)*dx+(py-ay)*dy)/lenSq;
-        t=t<0?0:t>1?1:t;
-        const projx=ax+t*dx-px,projy=ay+t*dy-py;
-        dSq=projx*projx+projy*projy;
-      }
-      if(dSq>maxD){maxD=dSq;idx=i;}
-    }
-    if(maxD>sqEps&&idx!==-1){keep[idx]=1;stack.push([s,idx],[idx,e]);}
-  }
-  const out=[];for(let i=0;i<pts.length;i++)if(keep[i])out.push(pts[i]);
-  return out;
-}
+        function dpSimplify(pts, eps) {
+          if (pts.length < 3) return pts;
+          const sqEps = eps * eps;
+          const keep = new Uint8Array(pts.length);
+          keep[0] = 1;
+          keep[pts.length - 1] = 1;
+          const stack = [[0, pts.length - 1]];
+          while (stack.length) {
+            const [s, e] = stack.pop();
+            const ax = pts[s][0],
+              ay = pts[s][1],
+              bx = pts[e][0],
+              by = pts[e][1];
+            const dx = bx - ax,
+              dy = by - ay,
+              lenSq = dx * dx + dy * dy;
+            let maxD = -1,
+              idx = -1;
+            for (let i = s + 1; i < e; i++) {
+              const px = pts[i][0],
+                py = pts[i][1];
+              let dSq;
+              if (lenSq === 0) {
+                const ux = px - ax,
+                  uy = py - ay;
+                dSq = ux * ux + uy * uy;
+              } else {
+                let t = ((px - ax) * dx + (py - ay) * dy) / lenSq;
+                t = t < 0 ? 0 : t > 1 ? 1 : t;
+                const projx = ax + t * dx - px,
+                  projy = ay + t * dy - py;
+                dSq = projx * projx + projy * projy;
+              }
+              if (dSq > maxD) {
+                maxD = dSq;
+                idx = i;
+              }
+            }
+            if (maxD > sqEps && idx !== -1) {
+              keep[idx] = 1;
+              stack.push([s, idx], [idx, e]);
+            }
+          }
+          const out = [];
+          for (let i = 0; i < pts.length; i++) if (keep[i]) out.push(pts[i]);
+          return out;
+        }
 
-function ptsToPathD(pts,closed,smooth,scale){
-  if(pts.length<2)return"";
-  const fmt=v=>(v*scale).toFixed(1);
-  if(!smooth||pts.length<3){
-    let d=`M${fmt(pts[0][0])},${fmt(pts[0][1])}`;
-    for(let i=1;i<pts.length;i++)d+=`L${fmt(pts[i][0])},${fmt(pts[i][1])}`;
-    return closed?d+"Z":d;
-  }
-  // 角は保ち、頂点の近くだけを丸める（長い直線がふくらまないようにする）
-  const n=pts.length,toward=(c,o)=>{const t=Math.min(0.5,2/(Math.hypot(o[0]-c[0],o[1]-c[1])||1));return[c[0]+(o[0]-c[0])*t,c[1]+(o[1]-c[1])*t];};
-  const xy=p=>`${fmt(p[0])},${fmt(p[1])}`;
-  let d=closed?"":`M${xy(pts[0])}`;
-  for(let i=closed?0:1;i<(closed?n:n-1);i++){
-    const c=pts[i],a=toward(c,pts[(i+n-1)%n]),b=toward(c,pts[(i+1)%n]);
-    d+=`${d?"L":"M"}${xy(a)}Q${xy(c)} ${xy(b)}`;
-  }
-  return closed?d+"Z":d+`L${xy(pts[n-1])}`;
-}
+        function ptsToPathD(pts, closed, smooth, scale) {
+          if (pts.length < 2) return "";
+          const fmt = (v) => ((v + 0.5) * scale).toFixed(1);
+          if (!smooth || pts.length < 3) {
+            let d = `M${fmt(pts[0][0])},${fmt(pts[0][1])}`;
+            for (let i = 1; i < pts.length; i++)
+              d += `L${fmt(pts[i][0])},${fmt(pts[i][1])}`;
+            return closed ? d + "Z" : d;
+          }
+          // 角は保ち、頂点の近くだけを丸める（長い直線がふくらまないようにする）
+          const n = pts.length,
+            toward = (c, o) => {
+              const t = Math.min(
+                0.5,
+                2 / (Math.hypot(o[0] - c[0], o[1] - c[1]) || 1),
+              );
+              return [c[0] + (o[0] - c[0]) * t, c[1] + (o[1] - c[1]) * t];
+            };
+          const xy = (p) => `${fmt(p[0])},${fmt(p[1])}`;
+          let d = closed ? "" : `M${xy(pts[0])}`;
+          for (let i = closed ? 0 : 1; i < (closed ? n : n - 1); i++) {
+            const c = pts[i],
+              a = toward(c, pts[(i + n - 1) % n]),
+              b = toward(c, pts[(i + 1) % n]);
+            d += `${d ? "L" : "M"}${xy(a)}Q${xy(c)} ${xy(b)}`;
+          }
+          return closed ? d + "Z" : d + `L${xy(pts[n - 1])}`;
+        }
 
-// 2値グリッドから輪郭ポリラインを抽出（マーチングスクエア法）
-function traceMask(mask,w,h){
-  const edges=[];
-  const get=(x,y)=>(x>=0&&y>=0&&x<w&&y<h)?mask[y*w+x]:0;
-  for(let y=-1;y<h;y++){
-    for(let x=-1;x<w;x++){
-      const tl=get(x,y),tr=get(x+1,y),br=get(x+1,y+1),bl=get(x,y+1);
-      const code=(tl<<3)|(tr<<2)|(br<<1)|bl;
-      if(code===0||code===15)continue;
-      const t=[x+0.5,y],r=[x+1,y+0.5],b=[x+0.5,y+1],l=[x,y+0.5];
-      switch(code){
-        case 1: edges.push([l,b]);break;
-        case 2: edges.push([b,r]);break;
-        case 3: edges.push([l,r]);break;
-        case 4: edges.push([r,t]);break;
-        case 5: edges.push([l,t],[r,b]);break;
-        case 6: edges.push([b,t]);break;
-        case 7: edges.push([l,t]);break;
-        case 8: edges.push([t,l]);break;
-        case 9: edges.push([t,b]);break;
-        case 10: edges.push([t,r],[b,l]);break;
-        case 11: edges.push([t,r]);break;
-        case 12: edges.push([r,l]);break;
-        case 13: edges.push([r,b]);break;
-        case 14: edges.push([b,l]);break;
-      }
-    }
-  }
-  const key=p=>`${Math.round(p[0]*2)},${Math.round(p[1]*2)}`;
-  const startMap=new Map();
-  for(let i=0;i<edges.length;i++){
-    const k=key(edges[i][0]);
-    if(!startMap.has(k))startMap.set(k,[]);
-    startMap.get(k).push(i);
-  }
-  const used=new Uint8Array(edges.length);
-  const paths=[];
-  for(let i=0;i<edges.length;i++){
-    if(used[i])continue;
-    used[i]=1;
-    const pts=[edges[i][0],edges[i][1]];
-    let closed=false;
-    for(let guard=0;guard<edges.length;guard++){
-      const tail=pts[pts.length-1];
-      if(Math.abs(tail[0]-pts[0][0])<0.01&&Math.abs(tail[1]-pts[0][1])<0.01){closed=true;break;}
-      const list=startMap.get(key(tail));
-      let nextIdx=-1;
-      if(list){for(const idx of list){if(!used[idx]){nextIdx=idx;break;}}}
-      if(nextIdx===-1)break;
-      used[nextIdx]=1;
-      pts.push(edges[nextIdx][1]);
-    }
-    if(pts.length>=3)paths.push({pts,closed});
-  }
-  return paths;
-}
+        // 2値グリッドから輪郭ポリラインを抽出（マーチングスクエア法）
+        function traceMask(mask, w, h) {
+          const edges = [];
+          const get = (x, y) =>
+            x >= 0 && y >= 0 && x < w && y < h ? mask[y * w + x] : 0;
+          for (let y = -1; y < h; y++) {
+            for (let x = -1; x < w; x++) {
+              const tl = get(x, y),
+                tr = get(x + 1, y),
+                br = get(x + 1, y + 1),
+                bl = get(x, y + 1);
+              const code = (tl << 3) | (tr << 2) | (br << 1) | bl;
+              if (code === 0 || code === 15) continue;
+              const t = [x + 0.5, y],
+                r = [x + 1, y + 0.5],
+                b = [x + 0.5, y + 1],
+                l = [x, y + 0.5];
+              switch (code) {
+                case 1:
+                  edges.push([l, b]);
+                  break;
+                case 2:
+                  edges.push([b, r]);
+                  break;
+                case 3:
+                  edges.push([l, r]);
+                  break;
+                case 4:
+                  edges.push([r, t]);
+                  break;
+                case 5:
+                  edges.push([l, t], [r, b]);
+                  break;
+                case 6:
+                  edges.push([b, t]);
+                  break;
+                case 7:
+                  edges.push([l, t]);
+                  break;
+                case 8:
+                  edges.push([t, l]);
+                  break;
+                case 9:
+                  edges.push([t, b]);
+                  break;
+                case 10:
+                  edges.push([t, r], [b, l]);
+                  break;
+                case 11:
+                  edges.push([t, r]);
+                  break;
+                case 12:
+                  edges.push([r, l]);
+                  break;
+                case 13:
+                  edges.push([r, b]);
+                  break;
+                case 14:
+                  edges.push([b, l]);
+                  break;
+              }
+            }
+          }
+          const key = (p) => `${Math.round(p[0] * 2)},${Math.round(p[1] * 2)}`;
+          const startMap = new Map();
+          for (let i = 0; i < edges.length; i++) {
+            const k = key(edges[i][0]);
+            if (!startMap.has(k)) startMap.set(k, []);
+            startMap.get(k).push(i);
+          }
+          const used = new Uint8Array(edges.length);
+          const paths = [];
+          for (let i = 0; i < edges.length; i++) {
+            if (used[i]) continue;
+            used[i] = 1;
+            const pts = [edges[i][0], edges[i][1]];
+            let closed = false;
+            for (let guard = 0; guard < edges.length; guard++) {
+              const tail = pts[pts.length - 1];
+              if (
+                Math.abs(tail[0] - pts[0][0]) < 0.01 &&
+                Math.abs(tail[1] - pts[0][1]) < 0.01
+              ) {
+                closed = true;
+                break;
+              }
+              const list = startMap.get(key(tail));
+              let nextIdx = -1;
+              if (list) {
+                for (const idx of list) {
+                  if (!used[idx]) {
+                    nextIdx = idx;
+                    break;
+                  }
+                }
+              }
+              if (nextIdx === -1) break;
+              used[nextIdx] = 1;
+              pts.push(edges[nextIdx][1]);
+            }
+            if (pts.length >= 3) paths.push({ pts, closed });
+          }
+          return paths;
+        }
 
-const rgbHex=(r,g,b)=>"#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+        const rgbHex = (r, g, b) =>
+          "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
 
-let lastSvgString="",svgSet={};
-function generateSVG(){
-  renderFrame();
-  const mode="both";
-  const targetW=$("svgAuto").checked?canvas.width:Math.max(120,Math.min(3840,Number($("svgWidth").value)||420));
-  const maxColors=Math.max(2,Math.min(256,Number($("svgColors").value)||32));
-  const lineThresh=128;
-  const eps=Math.max(0.1,Math.min(4.0,Number($("svgEps").value)||1.2));
-  const smooth=$("svgSmooth").value==="1";
+        let lastSvgString = "",
+          svgSet = {};
+        function generateSVG() {
+          renderFrame();
+          const mode = "both";
+          const targetW = $("svgAuto").checked
+            ? canvas.width
+            : Math.max(120, Math.min(3840, Number($("svgWidth").value) || 420));
+          const maxColors = Math.max(
+            2,
+            Math.min(256, Number($("svgColors").value) || 32),
+          );
+          const lineThresh = 128;
+          const eps = Math.max(
+            0.1,
+            Math.min(4.0, Number($("svgEps").value) || 1.2),
+          );
+          const smooth = $("svgSmooth").value === "1";
 
-  const srcW=canvas.width,srcH=canvas.height;
-  const sw=Math.min(targetW,srcW);
-  const sh=Math.max(1,Math.round(sw*srcH/srcW));
-  const scale=srcW/sw;
+          const srcW = canvas.width,
+            srcH = canvas.height;
+          const sw = Math.min(targetW, srcW);
+          const sh = Math.max(1, Math.round((sw * srcH) / srcW));
+          const scale = srcW / sw;
 
-  const tmp=document.createElement("canvas");
-  tmp.width=sw;tmp.height=sh;
-  const ctx=tmp.getContext("2d");
-  const keep={colorMode:state.colorMode,thresh:state.thresh};
-  const grab=o=>{Object.assign(state,keep,o);renderFrame();ctx.clearRect(0,0,sw,sh);ctx.drawImage(canvas,0,0,sw,sh);return ctx.getImageData(0,0,sw,sh).data;};
-  const lineData=grab({colorMode:"mono"}),imgData=grab({colorMode:"color",thresh:-1e9});
-  grab({});
-  const parts=[];
-  let pathCount=0;
+          const tmp = document.createElement("canvas");
+          tmp.width = sw;
+          tmp.height = sh;
+          const ctx = tmp.getContext("2d");
+          const keep = { colorMode: state.colorMode, thresh: state.thresh };
+          const grab = (o) => {
+            Object.assign(state, keep, o);
+            renderRaw();
+            ctx.clearRect(0, 0, sw, sh);
+            ctx.drawImage(canvas, 0, 0, sw, sh);
+            return ctx.getImageData(0, 0, sw, sh).data;
+          };
+          const lineData = grab({ colorMode: "mono" }),
+            imgData = grab({ colorMode: "color", thresh: -1e9 });
+          grab({});
+          const parts = [];
+          let pathCount = 0;
 
-  // カラー図形（減色色ごとの面パス）
-  if(mode==="both"||mode==="color"){
-    const buckets=new Map();
-    const step=Math.max(4,Math.round(256/Math.cbrt(maxColors*4)));
-    for(let i=0;i<sw*sh;i++){
-      const o=i*4;
-      if(imgData[o+3]<128)continue;
-      const r=imgData[o],g=imgData[o+1],b=imgData[o+2];
-      const qr=Math.min(255,Math.round(r/step)*step);
-      const qg=Math.min(255,Math.round(g/step)*step);
-      const qb=Math.min(255,Math.round(b/step)*step);
-      const k=(qr<<16)|(qg<<8)|qb;
-      let entry=buckets.get(k);
-      if(!entry){entry={r:0,g:0,b:0,n:0,k};buckets.set(k,entry);}
-      entry.r+=r;entry.g+=g;entry.b+=b;entry.n++;
-    }
-    const palette=[...buckets.values()]
-      .sort((a,b)=>b.n-a.n)
-      .slice(0,maxColors)
-      .map(e=>({r:Math.round(e.r/e.n),g:Math.round(e.g/e.n),b:Math.round(e.b/e.n)}));
+          // カラー図形（減色色ごとの面パス）
+          if (mode === "both" || mode === "color") {
+            const buckets = new Map();
+            const step = Math.max(
+              4,
+              Math.round(256 / Math.cbrt(maxColors * 4)),
+            );
+            for (let i = 0; i < sw * sh; i++) {
+              const o = i * 4;
+              if (imgData[o + 3] < 128) continue;
+              const r = imgData[o],
+                g = imgData[o + 1],
+                b = imgData[o + 2];
+              const qr = Math.min(255, Math.round(r / step) * step);
+              const qg = Math.min(255, Math.round(g / step) * step);
+              const qb = Math.min(255, Math.round(b / step) * step);
+              const k = (qr << 16) | (qg << 8) | qb;
+              let entry = buckets.get(k);
+              if (!entry) {
+                entry = { r: 0, g: 0, b: 0, n: 0, k };
+                buckets.set(k, entry);
+              }
+              entry.r += r;
+              entry.g += g;
+              entry.b += b;
+              entry.n++;
+            }
+            const palette = [...buckets.values()]
+              .sort((a, b) => b.n - a.n)
+              .slice(0, maxColors)
+              .map((e) => ({
+                r: Math.round(e.r / e.n),
+                g: Math.round(e.g / e.n),
+                b: Math.round(e.b / e.n),
+              }));
 
-    // 各ピクセルを最も近い代表色に割り当て
-    const labels=new Int16Array(sw*sh).fill(-1);
-    for(let i=0;i<sw*sh;i++){
-      const o=i*4;
-      if(imgData[o+3]<128)continue;
-      const r=imgData[o],g=imgData[o+1],b=imgData[o+2];
-      let best=0,bestD=1e9;
-      for(let p=0;p<palette.length;p++){
-        const dr=r-palette[p].r,dg=g-palette[p].g,db=b-palette[p].b;
-        const d=dr*dr+dg*dg+db*db;
-        if(d<bestD){bestD=d;best=p;}
-      }
-      labels[i]=best;
-    }
+            // 各ピクセルを最も近い代表色に割り当て
+            const labels = new Int16Array(sw * sh).fill(-1);
+            for (let i = 0; i < sw * sh; i++) {
+              const o = i * 4;
+              if (imgData[o + 3] < 128) continue;
+              const r = imgData[o],
+                g = imgData[o + 1],
+                b = imgData[o + 2];
+              let best = 0,
+                bestD = 1e9;
+              for (let p = 0; p < palette.length; p++) {
+                const dr = r - palette[p].r,
+                  dg = g - palette[p].g,
+                  db = b - palette[p].b;
+                const d = dr * dr + dg * dg + db * db;
+                if (d < bestD) {
+                  bestD = d;
+                  best = p;
+                }
+              }
+              labels[i] = best;
+            }
 
-    const mask=new Uint8Array(sw*sh);
-    for(let p=0;p<palette.length;p++){
-      let any=0;
-      for(let i=0;i<sw*sh;i++){const m=labels[i]===p?1:0;mask[i]=m;any+=m;}
-      if(any<6)continue;
-      const contours=traceMask(mask,sw,sh);
-      const ds=[];
-      for(const c of contours){
-        const simp=dpSimplify(c.pts,eps);
-        if(simp.length>=3)ds.push(ptsToPathD(simp,c.closed,smooth,scale));
-      }
-      if(ds.length){
-        const hex=rgbHex(palette[p].r,palette[p].g,palette[p].b);
-        parts.push(`<path fill="${hex}" fill-rule="evenodd" d="${ds.join("")}"/>`);
-        pathCount+=ds.length;
-      }
-    }
-  }
+            const mask = new Uint8Array(sw * sh);
+            for (let p = 0; p < palette.length; p++) {
+              let any = 0;
+              for (let i = 0; i < sw * sh; i++) {
+                const m = labels[i] >= p ? 1 : 0;
+                mask[i] = m;
+                any += m;
+              }
+              if (any < 6) continue;
+              const contours = traceMask(mask, sw, sh);
+              const ds = [];
+              for (const c of contours) {
+                const simp = dpSimplify(c.pts, eps);
+                if (simp.length >= 3)
+                  ds.push(ptsToPathD(simp, c.closed, smooth, scale));
+              }
+              if (ds.length) {
+                const hex = rgbHex(palette[p].r, palette[p].g, palette[p].b);
+                parts.push(
+                  `<path fill="${hex}" stroke="${hex}" stroke-width="${(Math.max(0, Number($("svgGap").value) || 0) * scale).toFixed(2)}" stroke-linejoin="round" fill-rule="evenodd" d="${ds.join("")}"/>`,
+                );
+                pathCount += ds.length;
+              }
+            }
+          }
 
-  const nFill=parts.length;
-  // 線画（輝度がしきい値より暗い箇所をトレース）
-  if(mode==="both"||mode==="line"){
-    const lineMask=new Uint8Array(sw*sh);
-    for(let i=0;i<sw*sh;i++){
-      const o=i*4;
-      if(imgData[o+3]<128)continue;
-      const lum=0.299*lineData[o]+0.587*lineData[o+1]+0.114*lineData[o+2];
-      lineMask[i]=lum<lineThresh?1:0;
-    }
-    const contours=traceMask(lineMask,sw,sh);
-    const ds=[];
-    for(const c of contours){
-      const simp=dpSimplify(c.pts,eps*0.9);
-      if(simp.length>=2)ds.push(ptsToPathD(simp,c.closed,smooth,scale));
-    }
-    if(ds.length){
-      parts.push(`<path fill="#111111" fill-rule="evenodd" d="${ds.join("")}"/>`);
-      pathCount+=ds.length;
-    }
-  }
+          const nFill = parts.length;
+          // 線画（輝度がしきい値より暗い箇所をトレース）
+          if (mode === "both" || mode === "line") {
+            const lineMask = new Uint8Array(sw * sh);
+            for (let i = 0; i < sw * sh; i++) {
+              const o = i * 4;
+              if (imgData[o + 3] < 128) continue;
+              const lum =
+                0.299 * lineData[o] +
+                0.587 * lineData[o + 1] +
+                0.114 * lineData[o + 2];
+              lineMask[i] = lum < lineThresh ? 1 : 0;
+            }
+            const contours = traceMask(lineMask, sw, sh);
+            const ds = [];
+            for (const c of contours) {
+              const simp = dpSimplify(c.pts, eps * 0.9);
+              if (simp.length >= 2)
+                ds.push(ptsToPathD(simp, c.closed, smooth, scale));
+            }
+            if (ds.length) {
+              parts.push(
+                `<path fill="#111111" fill-rule="evenodd" d="${ds.join("")}"/>`,
+              );
+              pathCount += ds.length;
+            }
+          }
 
-  const wrap=body=>`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${srcW} ${srcH}" width="${srcW}" height="${srcH}">${body}</svg>`;
-  const fill=`<g id="塗り">${parts.slice(0,nFill).join("")}</g>`,line=`<g id="線画">${parts.slice(nFill).join("")}</g>`;
-  svgSet={fill:wrap(fill),line:wrap(line),both:wrap(fill+line)};lastSvgString=svgSet.both;
-  svgBox.innerHTML=[["塗り",svgSet.fill],["線画",svgSet.line],["統合",svgSet.both]].map(([t,v])=>`<figure><figcaption>${t}</figcaption>${v.replace(/^<\?xml[^>]*>\n/,"")}</figure>`).join("");
-  document.querySelectorAll("[data-svg]").forEach(b=>b.disabled=false);
-  $("openSvgTabBtn").disabled=false;
-  if(viewBar.querySelector('[data-v="canvas"]').classList.contains("active"))setViewMode("split");
-  const kb=(new Blob([lastSvgString]).size/1024).toFixed(1);
-  $("svgInfo").textContent=`生成完了：パス数 ${pathCount} / 約 ${kb} KB（${sw}×${sh}px解析 → ${srcW}×${srcH}）`;
-  statusBar.textContent=`SVG生成完了：パス数 ${pathCount}（約 ${kb} KB）`;
-}
+          const wrap = (body) =>
+            `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${srcW} ${srcH}" width="${srcW}" height="${srcH}">${body}</svg>`;
+          const fill = `<g id="塗り">${parts.slice(0, nFill).join("")}</g>`,
+            line = `<g id="線画">${parts.slice(nFill).join("")}</g>`;
+          svgSet = {
+            fill: wrap(fill),
+            line: wrap(line),
+            both: wrap(fill + line),
+          };
+          lastSvgString = svgSet.both;
+          svgBox.innerHTML = [
+            ["SVG 塗り", svgSet.fill],
+            ["SVG 線画", svgSet.line],
+            ["SVG 統合", svgSet.both],
+          ]
+            .map(
+              ([t, v]) =>
+                `<figure><figcaption>${t}</figcaption>${v.replace(/^<\?xml[^>]*>\n/, "")}</figure>`,
+            )
+            .join("");
+          document
+            .querySelectorAll("[data-svg]")
+            .forEach((b) => (b.disabled = false));
+          $("openSvgTabBtn").disabled = false;
+          if (
+            viewBar
+              .querySelector('[data-v="canvas"]')
+              .classList.contains("active")
+          )
+            setViewMode("split");
+          const kb = (new Blob([lastSvgString]).size / 1024).toFixed(1);
+          $("svgInfo").textContent =
+            `生成完了：パス数 ${pathCount} / 約 ${kb} KB（${sw}×${sh}px解析 → ${srcW}×${srcH}）`;
+          statusBar.textContent = `SVG生成完了：パス数 ${pathCount}（約 ${kb} KB）`;
+        }
 
-$("genSvgBtn").onclick=generateSVG;
-svgPane.querySelectorAll("[data-svg]").forEach(b=>b.onclick=()=>{
-    const url=URL.createObjectURL(new Blob([svgSet[b.dataset.svg]],{type:"image/svg+xml"})),a=document.createElement("a");
-    a.href=url;a.download=`best_studio_${b.dataset.svg}_${canvas.width}x${canvas.height}.svg`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
-  });
-  $("openSvgTabBtn").onclick=()=>{
-  if(!lastSvgString)return;
-  const blob=new Blob([lastSvgString],{type:"image/svg+xml;charset=utf-8"});
-  const url=URL.createObjectURL(blob);
-  window.open(url,"_blank","noopener");
-  setTimeout(()=>URL.revokeObjectURL(url),15000);
-};
+        $("genSvgBtn").onclick = generateSVG;
+        svgPane.querySelectorAll("[data-svg]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              const url = URL.createObjectURL(
+                  new Blob([svgSet[b.dataset.svg]], { type: "image/svg+xml" }),
+                ),
+                a = document.createElement("a");
+              a.href = url;
+              a.download = `best_studio_${b.dataset.svg}_${canvas.width}x${canvas.height}.svg`;
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 2000);
+            }),
+        );
+        $("openSvgTabBtn").onclick = () => {
+          if (!lastSvgString) return;
+          const blob = new Blob([lastSvgString], {
+            type: "image/svg+xml;charset=utf-8",
+          });
+          const url = URL.createObjectURL(blob);
+          window.open(url, "_blank", "noopener");
+          setTimeout(() => URL.revokeObjectURL(url), 15000);
+        };
 
-// 案内役（オリジナルキャラクター）
-const g=document.createElement("div");g.className="guide";
-g.innerHTML=`<svg viewBox="0 0 120 130" role="button" tabindex="0" aria-label="使い方のヒント" stroke="#17245c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        // 案内役（オリジナルキャラクター）
+        const g = document.createElement("div");
+        g.className = "guide";
+        g.innerHTML = `<svg viewBox="0 0 120 130" role="button" tabindex="0" aria-label="使い方のヒント" stroke="#17245c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
 <path d="M22 66C16 22 40 14 60 14s45 9 39 54l5 24-19-6H34l-20 6z" fill="#5fd0c5"/>
 <path d="M36 130l6-32q18-9 36 0l7 32z" fill="#ff6f91"/><path d="M50 95l10 12 10-12z" fill="#fff"/>
 <path d="M29 55q0-30 31-30t31 30q0 37-31 39-31-2-31-39z" fill="#ffe3d0"/>
@@ -1156,225 +2688,1363 @@ g.innerHTML=`<svg viewBox="0 0 120 130" role="button" tabindex="0" aria-label="�
 <path d="M24 29Q30 3 66 8t30 24q-34-14-72-3z" fill="#ffc93c"/><path d="M62 8l3-6"/>
 <path d="M92 126l14-40" stroke-width="6"/><path d="M104 88q-3-15 11-20 4 14-5 22z" fill="#ff6f91"/>
 <circle cx="95" cy="114" r="8" fill="#ffe3d0"/></svg>`;
-g.append(statusBar);area.append(g);
-const tips=[
-  "左の「SVG」欄から線画やカラー図形をベクターSVGで書き出せるよ！",
-  "生成したSVGは「並べて表示」や「別タブで開く」で確認できるよ。",
-  "画像や動画は、ここにドラッグするか貼り付けても開けるよ。",
-  "線が多すぎるときは左の「線画」欄のしきい値を下げてね。"
-];
-let n=0;const say=()=>statusBar.textContent=tips[n++%tips.length];
-g.firstChild.onclick=say;g.firstChild.onkeydown=e=>{if(e.key==="Enter")say();};say();
-})();
-</script>
-<style>
-.seek{display:flex;align-items:center;gap:8px;width:100%;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px 6px 6px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
-.seek input{flex:1;min-width:0}.seek span{white-space:nowrap}
-</style>
-<script>
-(()=>{
-const box=document.createElement("div");box.className="seek";box.hidden=true;
-box.innerHTML='<button type="button">一時停止</button><input type="range" min="0" max="1000" step="1" value="0" aria-label="動画の再生位置"><span></span>';
-const [btn,bar,time]=box.children;
-document.querySelector(".guide").before(box);
-const fmt=t=>Number.isFinite(t)?`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`:"--:--";
-let dragging=false;
-const update=()=>{
-  box.hidden=sourceType!=="video";
-  if(box.hidden)return;
-  const d=videoEl.duration,ok=Number.isFinite(d)&&d>0;
-  bar.disabled=!ok;
-  if(ok&&!dragging)bar.value=videoEl.currentTime/d*1000;
-  time.textContent=`${fmt(videoEl.currentTime)} / ${fmt(d)}`;
-  btn.textContent=videoEl.paused?"再生":"一時停止";
-};
-setInterval(update,100);
-bar.addEventListener("input",()=>{dragging=true;videoEl.currentTime=bar.value/1000*videoEl.duration;update();});
-["change","pointerup","pointercancel","blur"].forEach(t=>bar.addEventListener(t,()=>dragging=false));
-btn.onclick=()=>{videoEl.paused?videoEl.play():videoEl.pause();update();};
-videoEl.addEventListener("seeked",()=>{if(sourceType==="video")renderFrame();});
-["input","change","click"].forEach(t=>document.querySelector(".controls").addEventListener(t,()=>{if(sourceType==="video"&&videoEl.paused)renderFrame();}));
-})();
-</script>
-<style>.seek{flex-wrap:wrap;border-radius:18px}.seek>input{min-width:120px}.vol{display:flex;align-items:center;gap:6px}.vol input{width:80px}</style>
-<script>
-(()=>{
-const box=document.createElement("div");box.className="vol";
-box.innerHTML='<button type="button">消音中</button><input type="range" min="0" max="100" step="1" value="70" aria-label="音量">';
-const [btn,vol]=box.children;
-document.querySelector(".seek").append(box);
-const label=()=>btn.textContent=videoEl.muted||videoEl.volume===0?"消音中":"音あり";
-videoEl.volume=0.7;
-btn.onclick=()=>{
-  const silent=videoEl.muted||videoEl.volume===0;
-  videoEl.muted=!silent;
-  if(silent&&videoEl.volume===0){vol.value=70;videoEl.volume=0.7;}
-};
-vol.oninput=()=>{videoEl.volume=vol.value/100;videoEl.muted=videoEl.volume===0;};
-videoEl.addEventListener("volumechange",label);
-})();
-</script>
-<style>.turn{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}</style>
-<script>
-(()=>{
-const row=document.createElement("div");row.className="turn";
-const redraw=()=>{currentHistKey="";renderFrame();};
-const apply=([p,q,r,t])=>{
-  if(sourceType==="panorama"){turnSphere([p,q,r,t]);renderPanorama();redraw();return;}
-  const [a,b,c,d]=orient;orient=[p*a+q*c,p*b+q*d,r*a+t*c,r*b+t*d];redraw();};
-for(const [name,fn] of [["左に90°",()=>apply([0,1,-1,0])],["右に90°",()=>apply([0,-1,1,0])],["左右反転",()=>apply([-1,0,0,1])],["上下反転",()=>apply([1,0,0,-1])],["向きを戻す",()=>{if(sourceType==="panorama"){sphere=IDENT3.slice();renderPanorama();}else orient=[1,0,0,1];redraw();}]]){
-  const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=fn;row.append(b);
-}
-document.querySelector(".seek").before(row);
-$("fileInput").addEventListener("change",()=>{orient=[1,0,0,1];});
-$("panoInput").addEventListener("change",()=>{sphere=IDENT3.slice();});
-})();
-</script>
-<style>
-.workspace{grid-template-columns:350px minmax(0,1fr)}
-input[type=range]{height:28px}
-.slide{display:flex;align-items:center;gap:6px}.slide button{flex:none;min-width:30px;height:30px;padding:0 6px}
-.num-input{width:78px;font-size:13px;padding:4px 6px}
-.size-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0;font-size:12px}
-.size-grid .num-input{width:100%;font-size:15px}
-.mul{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0}
-.lock{display:flex;gap:6px;align-items:center;font-size:12px;margin:4px 0}
-@media(max-width:860px){.workspace{grid-template-columns:minmax(0,1fr)}.canvas-area{order:-1;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}canvas{max-height:34vh}.guide svg{display:none}button,select{min-height:38px}}
-</style>
-<script>
-(()=>{
-// 360°画像のバーを上部ボタンにまとめる
-const pano=document.querySelector(".yt-bar"),head=document.querySelector(".header-actions");
-pano.querySelectorAll(".file-label,button").forEach(e=>head.insertBefore(e,$("downloadBtn")));pano.hidden=true;pano.style.display="none";
+        g.append(statusBar);
+        area.append(g);
+        const tips = [
+          "左の「SVG」欄から線画やカラー図形をベクターSVGで書き出せるよ！",
+          "生成したSVGは「並べて表示」や「別タブで開く」で確認できるよ。",
+          "画像や動画は、ここにドラッグするか貼り付けても開けるよ。",
+          "線が多すぎるときは左の「線画」欄のしきい値を下げてね。",
+        ];
+        let n = 0;
+        const say = () => (statusBar.textContent = tips[n++ % tips.length]);
+        g.firstChild.onclick = say;
+        g.firstChild.onkeydown = (e) => {
+          if (e.key === "Enter") say();
+        };
+        say();
+      })();
+    </script>
+    <style>
+      .seek {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        background: #fff;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        padding: 4px 12px 6px 6px;
+        font-size: 12px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+      .seek input {
+        flex: 1;
+        min-width: 0;
+      }
+      .seek span {
+        white-space: nowrap;
+      }
+    </style>
+    <script>
+      (() => {
+        const box = document.createElement("div");
+        box.className = "seek";
+        box.hidden = true;
+        box.innerHTML =
+          '<button type="button">一時停止</button><input type="range" min="0" max="1000" step="1" value="0" aria-label="動画の再生位置"><span></span>';
+        const [btn, bar, time] = box.children;
+        document.querySelector(".guide").before(box);
+        const fmt = (t) =>
+          Number.isFinite(t)
+            ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`
+            : "--:--";
+        let dragging = false;
+        const update = () => {
+          box.hidden = sourceType !== "video";
+          if (box.hidden) return;
+          const d = videoEl.duration,
+            ok = Number.isFinite(d) && d > 0;
+          bar.disabled = !ok;
+          if (ok && !dragging) bar.value = (videoEl.currentTime / d) * 1000;
+          time.textContent = `${fmt(videoEl.currentTime)} / ${fmt(d)}`;
+          btn.textContent = videoEl.paused ? "再生" : "一時停止";
+        };
+        setInterval(update, 100);
+        bar.addEventListener("input", () => {
+          dragging = true;
+          videoEl.currentTime = (bar.value / 1000) * videoEl.duration;
+          update();
+        });
+        ["change", "pointerup", "pointercancel", "blur"].forEach((t) =>
+          bar.addEventListener(t, () => (dragging = false)),
+        );
+        btn.onclick = () => {
+          videoEl.paused ? videoEl.play() : videoEl.pause();
+          update();
+        };
+        videoEl.addEventListener("seeked", () => {
+          if (sourceType === "video") renderFrame();
+        });
+        ["input", "change", "click"].forEach((t) =>
+          document.querySelector(".controls").addEventListener(t, () => {
+            if (sourceType === "video" && videoEl.paused) renderFrame();
+          }),
+        );
+      })();
+    </script>
+    <style>
+      .seek {
+        flex-wrap: wrap;
+        border-radius: 18px;
+      }
+      .seek > input {
+        min-width: 120px;
+      }
+      .vol {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .vol input {
+        width: 80px;
+      }
+    </style>
+    <script>
+      (() => {
+        const box = document.createElement("div");
+        box.className = "vol";
+        box.innerHTML =
+          '<button type="button">消音中</button><input type="range" min="0" max="100" step="1" value="70" aria-label="音量">';
+        const [btn, vol] = box.children;
+        document.querySelector(".seek").append(box);
+        const label = () =>
+          (btn.textContent =
+            videoEl.muted || videoEl.volume === 0 ? "消音中" : "音あり");
+        videoEl.volume = 0.7;
+        btn.onclick = () => {
+          const silent = videoEl.muted || videoEl.volume === 0;
+          videoEl.muted = !silent;
+          if (silent && videoEl.volume === 0) {
+            vol.value = 70;
+            videoEl.volume = 0.7;
+          }
+        };
+        vol.oninput = () => {
+          videoEl.volume = vol.value / 100;
+          videoEl.muted = videoEl.volume === 0;
+        };
+        videoEl.addEventListener("volumechange", label);
+      })();
+    </script>
+    <style>
+      .turn {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+      }
+    </style>
+    <script>
+      (() => {
+        const row = document.createElement("div");
+        row.className = "turn";
+        const redraw = () => {
+          currentHistKey = "";
+          renderFrame();
+        };
+        const apply = ([p, q, r, t]) => {
+          if (sourceType === "panorama") {
+            turnSphere([p, q, r, t]);
+            renderPanorama();
+            redraw();
+            return;
+          }
+          const [a, b, c, d] = orient;
+          orient = [p * a + q * c, p * b + q * d, r * a + t * c, r * b + t * d];
+          redraw();
+        };
+        for (const [name, fn] of [
+          ["左に90°", () => apply([0, 1, -1, 0])],
+          ["右に90°", () => apply([0, -1, 1, 0])],
+          ["左右反転", () => apply([-1, 0, 0, 1])],
+          ["上下反転", () => apply([1, 0, 0, -1])],
+          [
+            "向きを戻す",
+            () => {
+              if (sourceType === "panorama") {
+                sphere = IDENT3.slice();
+                renderPanorama();
+              } else orient = [1, 0, 0, 1];
+              redraw();
+            },
+          ],
+        ]) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = name;
+          b.onclick = fn;
+          row.append(b);
+        }
+        document.querySelector(".seek").before(row);
+        $("fileInput").addEventListener("change", () => {
+          orient = [1, 0, 0, 1];
+        });
+        $("panoInput").addEventListener("change", () => {
+          sphere = IDENT3.slice();
+        });
+      })();
+    </script>
+    <style>
+      .workspace {
+        grid-template-columns: 350px minmax(0, 1fr);
+      }
+      input[type="range"] {
+        height: 28px;
+      }
+      .slide {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .slide button {
+        flex: none;
+        min-width: 30px;
+        height: 30px;
+        padding: 0 6px;
+      }
+      .num-input {
+        width: 78px;
+        font-size: 13px;
+        padding: 4px 6px;
+      }
+      .size-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin: 6px 0;
+        font-size: 12px;
+      }
+      .size-grid .num-input {
+        width: 100%;
+        font-size: 15px;
+      }
+      .mul {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+        margin: 6px 0;
+      }
+      .lock {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        font-size: 12px;
+        margin: 4px 0;
+      }
+      @media (max-width: 860px) {
+        .workspace {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .canvas-area {
+          order: -1;
+          position: sticky;
+          top: env(safe-area-inset-top, 0px);
+          z-index: 5;
+        }
+        canvas {
+          max-height: 34vh;
+        }
+        .guide svg {
+          display: none;
+        }
+        button,
+        select {
+          min-height: 38px;
+        }
+      }
+    </style>
+    <script>
+      (() => {
+        // 360°画像のバーを上部ボタンにまとめる
+        const pano = document.querySelector(".yt-bar"),
+          head = document.querySelector(".header-actions");
+        pano
+          .querySelectorAll(".file-label,button")
+          .forEach((e) => head.insertBefore(e, $("downloadBtn")));
+        pano.hidden = true;
+        pano.style.display = "none";
 
-// スライダー：−／＋／初期値ボタン、数値入力でスライダーの範囲外も指定可
-const HARD={gain:[0.05,20],levels:[2,256],outSat:[0,5],outBright:[-255,255]};
-$("levels").max=Math.max(64,Number(state.levels));$("levelsNum").max=256;
-for(const [k,[lo,hi]] of Object.entries(HARD)){const n=$(k+"Num");n.min=lo;n.max=hi;n.title=`入力できる範囲：${lo}〜${hi}`;}
-document.addEventListener("change",e=>{const k=e.target.id?.replace(/Num$/,""),h=HARD[k];if(!h||e.target.id===k)return;
- const v=Math.max(h[0],Math.min(h[1],Number(e.target.value))),r=$(k);if(v<r.min)r.min=v;if(v>r.max)r.max=v;},true);
-document.querySelectorAll(".controls input[type=range]").forEach(r=>{
- const w=document.createElement("div");w.className="slide";r.before(w);
- const btn=(t,label,f)=>{const x=document.createElement("button");x.type="button";x.textContent=t;x.setAttribute("aria-label",label);
-  x.onclick=()=>{if(r.disabled)return;f();r.dispatchEvent(new Event("input",{bubbles:true}));const n=$(r.id+"Num");if(n)n.value=r.value;};return x;};
- w.append(btn("−","減らす",()=>r.stepDown()),r,btn("＋","増やす",()=>r.stepUp()));
- const d=BEST_PRESET[r.id]??r.defaultValue;w.append(btn("↺","初期値に戻す",()=>r.value=d));
-});
+        // スライダー：−／＋／初期値ボタン、数値入力でスライダーの範囲外も指定可
+        const HARD = {
+          gain: [0.05, 20],
+          levels: [2, 256],
+          outSat: [0, 5],
+          outBright: [-255, 255],
+        };
+        $("levels").max = Math.max(64, Number(state.levels));
+        $("levelsNum").max = 256;
+        for (const [k, [lo, hi]] of Object.entries(HARD)) {
+          const n = $(k + "Num");
+          n.min = lo;
+          n.max = hi;
+          n.title = `入力できる範囲：${lo}〜${hi}`;
+        }
+        document.addEventListener(
+          "change",
+          (e) => {
+            const k = e.target.id?.replace(/Num$/, ""),
+              h = HARD[k];
+            if (!h || e.target.id === k) return;
+            const v = Math.max(h[0], Math.min(h[1], Number(e.target.value))),
+              r = $(k);
+            if (v < r.min) r.min = v;
+            if (v > r.max) r.max = v;
+          },
+          true,
+        );
+        document
+          .querySelectorAll(".controls input[type=range]")
+          .forEach((r) => {
+            const w = document.createElement("div");
+            w.className = "slide";
+            r.before(w);
+            const btn = (t, label, f) => {
+              const x = document.createElement("button");
+              x.type = "button";
+              x.textContent = t;
+              x.setAttribute("aria-label", label);
+              x.onclick = () => {
+                if (r.disabled) return;
+                f();
+                r.dispatchEvent(new Event("input", { bubbles: true }));
+                const n = $(r.id + "Num");
+                if (n) n.value = r.value;
+              };
+              return x;
+            };
+            w.append(
+              btn("−", "減らす", () => r.stepDown()),
+              r,
+              btn("＋", "増やす", () => r.stepUp()),
+            );
+            const d = BEST_PRESET[r.id] ?? r.defaultValue;
+            w.append(btn("↺", "初期値に戻す", () => (r.value = d)));
+          });
 
-// 画像サイズ：左パネルの先頭で常に幅・高さを直接編集
-const sec=document.createElement("div");sec.className="section";
-const list=[["1:1","ratio",1,1],["4:3","ratio",4,3],["16:9","ratio",16,9],["9:16","ratio",9,16],["フルHD 1920×1080","px",1920,1080],["4K 3840×2160","px",3840,2160],["SNS正方形 1080×1080","px",1080,1080],["SNS縦長 1080×1350","px",1080,1350],["A4縦 300dpi","px",2480,3508],["はがき縦 300dpi","px",1181,1748]];
-sec.innerHTML=`<div class="section-title">画像サイズ</div>
-<select id="szPreset" aria-label="サイズの種類"><option value="orig">元のまま</option><option value="custom" hidden>数値で指定</option>${list.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("")}</select>
+        // 画像サイズ：左パネルの先頭で常に幅・高さを直接編集
+        const sec = document.createElement("div");
+        sec.className = "section";
+        const list = [
+          ["1:1", "ratio", 1, 1],
+          ["4:3", "ratio", 4, 3],
+          ["16:9", "ratio", 16, 9],
+          ["9:16", "ratio", 9, 16],
+          ["フルHD 1920×1080", "px", 1920, 1080],
+          ["4K 3840×2160", "px", 3840, 2160],
+          ["SNS正方形 1080×1080", "px", 1080, 1080],
+          ["SNS縦長 1080×1350", "px", 1080, 1350],
+          ["A4縦 300dpi", "px", 2480, 3508],
+          ["はがき縦 300dpi", "px", 1181, 1748],
+        ];
+        sec.innerHTML = `<div class="section-title">画像サイズ</div>
+<select id="szPreset" aria-label="サイズの種類"><option value="orig">元のまま</option><option value="custom" hidden>数値で指定</option>${list.map((p, i) => `<option value="${i}">${p[0]}</option>`).join("")}</select>
 <div class="size-grid"><label>幅（px）<input type="number" class="num-input" id="szW" min="16"></label><label>高さ（px）<input type="number" class="num-input" id="szH" min="16"></label></div>
 <label class="lock"><input type="checkbox" id="szLock" checked>縦横比を固定</label>
-<div class="mul">${[25,50,100,200].map(p=>`<button type="button" data-p="${p}">${p}%</button>`).join("")}</div>
+<div class="mul">${[25, 50, 100, 200].map((p) => `<button type="button" data-p="${p}">${p}%</button>`).join("")}</div>
 <select id="szFit" aria-label="比率が違うときの合わせ方"><option value="cover">切り抜いて合わせる</option><option value="contain">余白を足す</option><option value="stretch">引き伸ばす</option></select>
 <div class="hint" id="szInfo"></div>`;
-document.querySelector(".controls").prepend(sec);
-let nat=[canvas.width,canvas.height];
-const orig=frameSize;frameSize=(w,h)=>{nat=[w,h];return orig(w,h);};
-let max=8192;try{const g=document.createElement("canvas").getContext("webgl2");max=Math.min(max,g.getParameter(g.MAX_TEXTURE_SIZE));}catch(e){}
-const W=$("szW"),H=$("szH");W.max=H.max=max;
-const show=()=>{if(document.activeElement!==W)W.value=canvas.width;if(document.activeElement!==H)H.value=canvas.height;
- $("szInfo").textContent=`元の画像 ${nat[0]}×${nat[1]}／出力 ${canvas.width}×${canvas.height}（上限 ${max}px）`;};
-new MutationObserver(show).observe(canvas,{attributes:true,attributeFilter:["width","height"]});
-const apply=(type,w,h)=>{frame={type,w,h,fit:$("szFit").value};currentHistKey="";renderFrame();show();};
-const px=(w,h,keep)=>{if(!(w>0&&h>0))return;if(keep){const k=Math.min(1,max/Math.max(w,h));w*=k;h*=k;}
- const c=v=>Math.round(Math.max(16,Math.min(max,v)));apply("px",c(w),c(h));W.value=canvas.width;H.value=canvas.height;$("szPreset").value="custom";};
-W.onchange=()=>{const r=canvas.height/canvas.width,v=+W.value;px(v,$("szLock").checked?v*r:canvas.height,$("szLock").checked);};
-H.onchange=()=>{const r=canvas.width/canvas.height,v=+H.value;px($("szLock").checked?v*r:canvas.width,v,$("szLock").checked);};
-sec.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>px(nat[0]*b.dataset.p/100,nat[1]*b.dataset.p/100,true));
-const preset=()=>{const v=$("szPreset").value;if(v==="orig")return apply("orig",0,0);if(v==="custom")return apply("px",canvas.width,canvas.height);const p=list[v];apply(p[1],p[2],p[3]);};
-$("szPreset").onchange=preset;$("szFit").onchange=()=>{frame.fit=$("szFit").value;currentHistKey="";renderFrame();};
-renderFrame();show();
-})();
-</script>
-<style>
-[hidden]{display:none!important}
-@media(min-width:861px){body{height:100vh;min-height:0}.workspace{min-height:0;grid-template-rows:minmax(0,1fr)}.controls,.canvas-area{max-height:none;min-height:0}}
-.canvas-area{padding:0;min-height:55vh}
-.stage-wrap{position:absolute;inset:0;display:block;touch-action:none;cursor:grab}
-.world{position:absolute;left:0;top:0;display:flex;gap:40px;transform-origin:0 0;align-items:flex-start}
-.world canvas,.stage-wrap.split #outCanvas{max-width:none;max-height:none;flex:none;border:0;border-radius:0}
-.world .svg-preview-box,.stage-wrap.split .svg-preview-box{max-width:none;max-height:none;flex:none;display:block}
-.world .svg-preview-box svg{width:100%;height:auto;max-width:none;max-height:none}
-.dock{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 16px);z-index:3}
-.bar{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:5px}
-.bar button{box-shadow:none;border-width:1px;padding:4px 8px;min-height:30px}
-.bar .turn,.bar .svg-view-bar{display:contents}
-.canvas-area .status-bar{position:absolute;left:8px;top:8px;width:auto;max-width:calc(100% - 16px);font-size:10px;z-index:3;pointer-events:none}
-.guide{display:contents}.guide svg{display:none}
-.seg{display:flex;flex-wrap:wrap;gap:5px}.seg button{flex:1 1 auto;border-radius:8px;box-shadow:none}
-</style>
-<script>
-(()=>{
-const area=document.querySelector(".canvas-area"),stage=document.querySelector(".stage-wrap"),svg=stage.querySelector(".svg-preview-box");
-const world=document.createElement("div");world.className="world";world.append(...stage.children);stage.append(world);
-const dock=document.createElement("div");dock.className="dock";const bar=document.createElement("div");bar.className="bar";
-const cmp=[...area.querySelectorAll("button")].find(b=>b.textContent.includes("元画像"));cmp.textContent="元画像";cmp.title="押している間だけ元画像を表示";
-const views=document.querySelector(".svg-view-bar");["表示","並べる","SVG"].forEach((t,i)=>views.children[i].textContent=t);
-const turn=document.querySelector(".turn");["⟲","⟳","⇋","⇅","向き戻す"].forEach((t,i)=>{const b=turn.children[i];b.title=b.textContent;b.textContent=t;});
-const zoom=document.createElement("span");zoom.style.display="contents";
-zoom.innerHTML='<button data-z="out" title="縮小">−</button><button data-z="one" title="100%表示"></button><button data-z="in" title="拡大">＋</button><button data-z="fit">全体</button>';
-bar.append(zoom,views,cmp,turn);
-const seek=document.querySelector(".seek");dock.append(seek,bar);area.append(dock);
-let k=1,x=0,y=0,auto=true;
-const draw=()=>{world.style.transform=`translate(${x}px,${y}px) scale(${k})`;zoom.children[1].textContent=Math.round(k*100)+"%";};
-const fit=()=>{auto=true;const w=world.offsetWidth,h=world.offsetHeight,W=stage.clientWidth,H=stage.clientHeight-dock.offsetHeight-50;
- if(!w||!h||H<=0)return;k=Math.min((W-32)/w,H/h);x=(W-w*k)/2;y=40+(H-h*k)/2;draw();};
-const at=(n,px=stage.clientWidth/2,py=stage.clientHeight/2)=>{n=Math.max(.02,Math.min(32,n));x=px-(px-x)*n/k;y=py-(py-y)*n/k;k=n;auto=false;draw();};
-zoom.onclick=e=>{const z=e.target.dataset.z;if(z==="fit")fit();else if(z)at(z==="one"?1:k*(z==="in"?1.25:.8));};
-const size=()=>{world.style.setProperty("--w",canvas.width+"px");world.classList.toggle("tall",canvas.height>canvas.width);if(auto)fit();};
-new ResizeObserver(size).observe(world);new ResizeObserver(size).observe(stage);size();
-const pano=e=>panoramaActive&&e.target===canvas;
-stage.addEventListener("wheel",e=>{if(pano(e))return;e.preventDefault();const r=stage.getBoundingClientRect();
- if(e.ctrlKey||e.metaKey||(!e.deltaX&&Math.abs(e.deltaY)>=50))at(k*Math.exp(-e.deltaY*(e.ctrlKey?.01:.002)),e.clientX-r.left,e.clientY-r.top);
- else{x-=e.deltaX;y-=e.deltaY;auto=false;draw();}},{passive:false});
-const pts=new Map();
-stage.addEventListener("pointerdown",e=>{if(pano(e))return;pts.set(e.pointerId,[e.clientX,e.clientY]);stage.setPointerCapture(e.pointerId);});
-stage.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;const o=[...pts].find(([id])=>id!==e.pointerId)?.[1];
- if(o){const r=stage.getBoundingClientRect(),d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(d0)at(k*d/d0,(o[0]+e.clientX)/2-r.left,(o[1]+e.clientY)/2-r.top);}
- else{x+=e.clientX-p[0];y+=e.clientY-p[1];auto=false;draw();}
- pts.set(e.pointerId,[e.clientX,e.clientY]);});
-["pointerup","pointercancel"].forEach(t=>stage.addEventListener(t,e=>pts.delete(e.pointerId)));
-stage.addEventListener("dblclick",fit);
+        document.querySelector(".controls").prepend(sec);
+        let nat = [canvas.width, canvas.height];
+        const orig = frameSize;
+        frameSize = (w, h) => {
+          nat = [w, h];
+          return orig(w, h);
+        };
+        let max = 8192;
+        try {
+          const g = document.createElement("canvas").getContext("webgl2");
+          max = Math.min(max, g.getParameter(g.MAX_TEXTURE_SIZE));
+        } catch (e) {}
+        const W = $("szW"),
+          H = $("szH");
+        W.max = H.max = max;
+        const show = () => {
+          if (document.activeElement !== W) W.value = canvas.width;
+          if (document.activeElement !== H) H.value = canvas.height;
+          $("szInfo").textContent =
+            `元の画像 ${nat[0]}×${nat[1]}／出力 ${canvas.width}×${canvas.height}（上限 ${max}px）`;
+        };
+        new MutationObserver(show).observe(canvas, {
+          attributes: true,
+          attributeFilter: ["width", "height"],
+        });
+        const apply = (type, w, h) => {
+          frame = { type, w, h, fit: $("szFit").value };
+          currentHistKey = "";
+          renderFrame();
+          show();
+        };
+        const px = (w, h, keep) => {
+          if (!(w > 0 && h > 0)) return;
+          if (keep) {
+            const k = Math.min(1, max / Math.max(w, h));
+            w *= k;
+            h *= k;
+          }
+          const c = (v) => Math.round(Math.max(16, Math.min(max, v)));
+          apply("px", c(w), c(h));
+          W.value = canvas.width;
+          H.value = canvas.height;
+          $("szPreset").value = "custom";
+        };
+        W.onchange = () => {
+          const r = canvas.height / canvas.width,
+            v = +W.value;
+          px(
+            v,
+            $("szLock").checked ? v * r : canvas.height,
+            $("szLock").checked,
+          );
+        };
+        H.onchange = () => {
+          const r = canvas.width / canvas.height,
+            v = +H.value;
+          px(
+            $("szLock").checked ? v * r : canvas.width,
+            v,
+            $("szLock").checked,
+          );
+        };
+        sec
+          .querySelectorAll("[data-p]")
+          .forEach(
+            (b) =>
+              (b.onclick = () =>
+                px(
+                  (nat[0] * b.dataset.p) / 100,
+                  (nat[1] * b.dataset.p) / 100,
+                  true,
+                )),
+          );
+        const preset = () => {
+          const v = $("szPreset").value;
+          if (v === "orig") return apply("orig", 0, 0);
+          if (v === "custom") return apply("px", canvas.width, canvas.height);
+          const p = list[v];
+          apply(p[1], p[2], p[3]);
+        };
+        $("szPreset").onchange = preset;
+        $("szFit").onchange = () => {
+          frame.fit = $("szFit").value;
+          currentHistKey = "";
+          renderFrame();
+        };
+        renderFrame();
+        show();
+      })();
+    </script>
+    <style>
+      [hidden] {
+        display: none !important;
+      }
+      @media (min-width: 861px) {
+        body {
+          height: 100vh;
+          min-height: 0;
+        }
+        .workspace {
+          min-height: 0;
+          grid-template-rows: minmax(0, 1fr);
+        }
+        .controls,
+        .canvas-area {
+          max-height: none;
+          min-height: 0;
+        }
+      }
+      .canvas-area {
+        padding: 0;
+        min-height: 55vh;
+      }
+      .stage-wrap {
+        position: absolute;
+        inset: 0;
+        display: block;
+        touch-action: none;
+        cursor: grab;
+      }
+      .world {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: flex;
+        gap: 40px;
+        transform-origin: 0 0;
+        align-items: flex-start;
+      }
+      .world canvas,
+      .stage-wrap.split #outCanvas {
+        max-width: none;
+        max-height: none;
+        flex: none;
+        border: 0;
+        border-radius: 0;
+      }
+      .world .svg-preview-box,
+      .stage-wrap.split .svg-preview-box {
+        max-width: none;
+        max-height: none;
+        flex: none;
+        display: block;
+      }
+      .world .svg-preview-box svg {
+        width: 100%;
+        height: auto;
+        max-width: none;
+        max-height: none;
+      }
+      .dock {
+        position: absolute;
+        left: 50%;
+        bottom: 10px;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        width: max-content;
+        max-width: calc(100% - 16px);
+        z-index: 3;
+      }
+      .bar {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        justify-content: center;
+        background: #fff;
+        border: 2px solid var(--ink);
+        border-radius: 14px;
+        padding: 5px;
+      }
+      .bar button {
+        box-shadow: none;
+        border-width: 1px;
+        padding: 4px 8px;
+        min-height: 30px;
+      }
+      .bar .turn,
+      .bar .svg-view-bar {
+        display: contents;
+      }
+      .canvas-area .status-bar {
+        position: absolute;
+        left: 8px;
+        top: 8px;
+        width: auto;
+        max-width: calc(100% - 16px);
+        font-size: 10px;
+        z-index: 3;
+        pointer-events: none;
+      }
+      .guide {
+        display: contents;
+      }
+      .guide svg {
+        display: none;
+      }
+      .seg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .seg button {
+        flex: 1 1 auto;
+        border-radius: 8px;
+        box-shadow: none;
+      }
+    </style>
+    <script>
+      (() => {
+        const area = document.querySelector(".canvas-area"),
+          stage = document.querySelector(".stage-wrap"),
+          svg = stage.querySelector(".svg-preview-box");
+        const world = document.createElement("div");
+        world.className = "world";
+        world.append(...stage.children);
+        stage.append(world);
+        const dock = document.createElement("div");
+        dock.className = "dock";
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        const cmp = [...area.querySelectorAll("button")].find((b) =>
+          b.textContent.includes("元画像"),
+        );
+        cmp.textContent = "元画像";
+        cmp.title = "押している間だけ元画像を表示";
+        const views = document.querySelector(".svg-view-bar");
+        ["表示", "並べる", "SVG"].forEach(
+          (t, i) => (views.children[i].textContent = t),
+        );
+        const turn = document.querySelector(".turn");
+        ["⟲", "⟳", "⇋", "⇅", "向き戻す"].forEach((t, i) => {
+          const b = turn.children[i];
+          b.title = b.textContent;
+          b.textContent = t;
+        });
+        const zoom = document.createElement("span");
+        zoom.style.display = "contents";
+        zoom.innerHTML =
+          '<button data-z="out" title="縮小">−</button><button data-z="one" title="100%表示"></button><button data-z="in" title="拡大">＋</button><button data-z="fit">全体</button>';
+        bar.append(zoom, views, cmp, turn);
+        const seek = document.querySelector(".seek");
+        dock.append(seek, bar);
+        area.append(dock);
+        let k = 1,
+          x = 0,
+          y = 0,
+          auto = true;
+        const draw = () => {
+          world.style.transform = `translate(${x}px,${y}px) scale(${k})`;
+          zoom.children[1].textContent = Math.round(k * 100) + "%";
+        };
+        const fit = () => {
+          auto = true;
+          const w = world.offsetWidth,
+            h = world.offsetHeight,
+            W = stage.clientWidth,
+            H = stage.clientHeight - dock.offsetHeight - 50;
+          if (!w || !h || H <= 0) return;
+          k = Math.min((W - 32) / w, H / h);
+          x = (W - w * k) / 2;
+          y = 40 + (H - h * k) / 2;
+          draw();
+        };
+        const at = (
+          n,
+          px = stage.clientWidth / 2,
+          py = stage.clientHeight / 2,
+        ) => {
+          n = Math.max(0.02, Math.min(32, n));
+          x = px - ((px - x) * n) / k;
+          y = py - ((py - y) * n) / k;
+          k = n;
+          auto = false;
+          draw();
+        };
+        zoom.onclick = (e) => {
+          const z = e.target.dataset.z;
+          if (z === "fit") fit();
+          else if (z) at(z === "one" ? 1 : k * (z === "in" ? 1.25 : 0.8));
+        };
+        const size = () => {
+          world.style.setProperty("--w", canvas.width + "px");
+          world.classList.toggle("tall", canvas.height > canvas.width);
+          if (auto) fit();
+        };
+        new ResizeObserver(size).observe(world);
+        new ResizeObserver(size).observe(stage);
+        size();
+        const pano = (e) => panoramaActive && e.target === canvas;
+        stage.addEventListener(
+          "wheel",
+          (e) => {
+            if (pano(e)) return;
+            e.preventDefault();
+            const r = stage.getBoundingClientRect();
+            if (
+              e.ctrlKey ||
+              e.metaKey ||
+              (!e.deltaX && Math.abs(e.deltaY) >= 50)
+            )
+              at(
+                k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)),
+                e.clientX - r.left,
+                e.clientY - r.top,
+              );
+            else {
+              x -= e.deltaX;
+              y -= e.deltaY;
+              auto = false;
+              draw();
+            }
+          },
+          { passive: false },
+        );
+        const pts = new Map();
+        stage.addEventListener("pointerdown", (e) => {
+          if (pano(e)) return;
+          pts.set(e.pointerId, [e.clientX, e.clientY]);
+          stage.setPointerCapture(e.pointerId);
+        });
+        stage.addEventListener("pointermove", (e) => {
+          const p = pts.get(e.pointerId);
+          if (!p) return;
+          const o = [...pts].find(([id]) => id !== e.pointerId)?.[1];
+          if (o) {
+            const r = stage.getBoundingClientRect(),
+              d0 = Math.hypot(p[0] - o[0], p[1] - o[1]),
+              d = Math.hypot(e.clientX - o[0], e.clientY - o[1]);
+            if (d0)
+              at(
+                (k * d) / d0,
+                (o[0] + e.clientX) / 2 - r.left,
+                (o[1] + e.clientY) / 2 - r.top,
+              );
+          } else {
+            x += e.clientX - p[0];
+            y += e.clientY - p[1];
+            auto = false;
+            draw();
+          }
+          pts.set(e.pointerId, [e.clientX, e.clientY]);
+        });
+        ["pointerup", "pointercancel"].forEach((t) =>
+          stage.addEventListener(t, (e) => pts.delete(e.pointerId)),
+        );
+        stage.addEventListener("dblclick", fit);
 
-// プルダウンをボタンに置き換え
-["resAutoMode","res"].forEach(id=>$(id).closest(".field").style.display="none");
-const segs=[];
-document.querySelectorAll(".controls select").forEach(sel=>{
- if(sel.id==="resAutoMode")return;
- const g=document.createElement("div");g.className="seg";
- [...sel.options].filter(o=>!o.hidden).forEach(o=>{const b=document.createElement("button");b.type="button";b.textContent=o.text.replace(/（.*）/,"");b.title=o.text;
-  b.onclick=()=>{sel.value=o.value;sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}));};
-  g.append(b);segs.push([sel,o.value,b]);});
- sel.after(g);sel.style.display="none";});
-const mark=()=>segs.forEach(([s,v,b])=>b.classList.toggle("active",s.value===v));
-["click","change"].forEach(t=>document.addEventListener(t,()=>setTimeout(mark)));mark();
-})();
-</script>
-<script>
-// 「並べる」「SVG」表示の間は、画像や設定が変わるたびにSVGを作り直す
-(()=>{
-const views=document.querySelector(".svg-view-bar"),on=()=>!views.querySelector('[data-v="canvas"]').classList.contains("active");
-let timer=0,busy=false,cost=0;
-const run=()=>{timer=0;if(!on())return;busy=true;const t=performance.now();
- try{$("genSvgBtn").click();}finally{busy=false;cost=performance.now()-t;}};
-// 動画やカメラでも操作が固まらないよう、生成時間に応じて間隔をあける
-const queue=()=>{if(!busy&&!timer&&on())timer=setTimeout(run,Math.max(250,cost*2));};
-const render=renderFrame;renderFrame=()=>{render();queue();};
-["input","change"].forEach(t=>document.querySelector(".controls").addEventListener(t,queue));
-views.addEventListener("click",queue);
-})();
-</script>
-<style>
-.world .svg-preview-box,.stage-wrap.split .svg-preview-box{display:contents}
-.world:has(.svg-preview-box:not([hidden])){display:grid;grid-template-columns:repeat(2,max-content)}
-.world.tall:has(.svg-preview-box:not([hidden])){grid-auto-flow:column;grid-template-columns:none}
-.world figure{width:var(--w);position:relative;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/20px 20px}
-.world figcaption{position:absolute;left:0;top:0;padding:.1em .6em;background:var(--yellow);color:var(--ink);font-weight:800;font-size:calc(var(--w) / 28)}
-.world figure svg{display:block}
-</style>
-</body>
+        // プルダウンをボタンに置き換え
+        ["resAutoMode", "res"].forEach(
+          (id) => ($(id).closest(".field").style.display = "none"),
+        );
+        const segs = [];
+        document.querySelectorAll(".controls select").forEach((sel) => {
+          if (sel.id === "resAutoMode") return;
+          const g = document.createElement("div");
+          g.className = "seg";
+          [...sel.options]
+            .filter((o) => !o.hidden)
+            .forEach((o) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.textContent = o.text.replace(/（.*）/, "");
+              b.title = o.text;
+              b.onclick = () => {
+                sel.value = o.value;
+                sel.dispatchEvent(new Event("input", { bubbles: true }));
+                sel.dispatchEvent(new Event("change", { bubbles: true }));
+              };
+              g.append(b);
+              segs.push([sel, o.value, b]);
+            });
+          sel.after(g);
+          sel.style.display = "none";
+        });
+        const mark = () =>
+          segs.forEach(([s, v, b]) =>
+            b.classList.toggle("active", s.value === v),
+          );
+        ["click", "change"].forEach((t) =>
+          document.addEventListener(t, () => setTimeout(mark)),
+        );
+        mark();
+      })();
+    </script>
+    <script>
+      // 「並べる」「SVG」表示の間は、画像や設定が変わるたびにSVGを作り直す
+      (() => {
+        const views = document.querySelector(".svg-view-bar"),
+          on = () =>
+            !views
+              .querySelector('[data-v="canvas"]')
+              .classList.contains("active");
+        let timer = 0,
+          busy = false,
+          cost = 0;
+        const run = () => {
+          timer = 0;
+          if (!on()) return;
+          busy = true;
+          const t = performance.now();
+          try {
+            $("genSvgBtn").click();
+          } finally {
+            busy = false;
+            cost = performance.now() - t;
+          }
+        };
+        // 動画やカメラでも操作が固まらないよう、生成時間に応じて間隔をあける
+        const queue = () => {
+          if (!busy && !timer && on())
+            timer = setTimeout(run, Math.max(250, cost * 2));
+        };
+        const render = renderFrame;
+        renderFrame = () => {
+          render();
+          queue();
+        };
+        ["input", "change"].forEach((t) =>
+          document.querySelector(".controls").addEventListener(t, queue),
+        );
+        views.addEventListener("click", queue);
+      })();
+    </script>
+    <style>
+      .world .svg-preview-box,
+      .stage-wrap.split .svg-preview-box {
+        display: contents;
+      }
+      .world:has(.svg-preview-box:not([hidden])) {
+        display: grid;
+        grid-template-columns: repeat(2, max-content);
+      }
+      .world.tall:has(.svg-preview-box:not([hidden])) {
+        grid-auto-flow: column;
+        grid-template-columns: none;
+      }
+      .world figure {
+        width: var(--w);
+        position: relative;
+        background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0/20px
+          20px;
+      }
+      .world figcaption {
+        position: absolute;
+        left: 0;
+        top: 0;
+        padding: 0.1em 0.6em;
+        background: var(--yellow);
+        color: var(--ink);
+        font-weight: 800;
+        font-size: calc(var(--w) / 28);
+      }
+      .world figure svg {
+        display: block;
+      }
+    </style>
+    <style>
+      .export {
+        position: relative;
+      }
+      .export summary {
+        list-style: none;
+        cursor: pointer;
+        background: var(--yellow);
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        box-shadow: 0 3px 0 var(--ink);
+        padding: 5px 14px;
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .export > div {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 8px);
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        width: 200px;
+        background: #fff;
+        border: 2px solid var(--ink);
+        border-radius: 14px;
+        padding: 10px;
+      }
+      .svg-actions {
+        grid-template-columns: 1fr;
+      }
+      @media (max-width: 860px) {
+        .export > div {
+          position: fixed;
+          left: 12px;
+          right: 12px;
+          top: auto;
+          bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+          width: auto;
+        }
+      }
+    </style>
+    <script>
+      // 書き出し操作を「エクスポート」にまとめる
+      (() => {
+        const box = document.createElement("details");
+        box.className = "export";
+        box.innerHTML = "<summary>エクスポート ▾</summary><div></div>";
+        const list = box.lastChild,
+          views = document.querySelector(".svg-view-bar");
+        document.querySelector(".header-actions").append(box);
+        const add = (el, label) => {
+          el.textContent = label;
+          el.classList.remove("primary");
+          list.append(el);
+          return el;
+        };
+        add($("downloadBtn"), "PNG画像");
+        [
+          ["both", "SVG（統合・2レイヤー）"],
+          ["fill", "SVG（塗り）"],
+          ["line", "SVG（線画）"],
+        ].forEach(([k, label]) => {
+          const real = document.querySelector(`[data-svg="${k}"]`);
+          real.hidden = true;
+          const b = document.createElement("button");
+          b.type = "button";
+          add(b, label);
+          // 押した時点の内容でSVGを作ってから保存し、表示モードは元に戻す
+          b.onclick = () => {
+            const view = views.querySelector(".active");
+            $("genSvgBtn").click();
+            real.click();
+            view.click();
+          };
+        });
+        add($("recordBtn"), "● 録画開始");
+        add($("stopRecordBtn"), "録画停止");
+        add($("exportBestJsonBtn"), "設定（JSON）");
+        list.addEventListener("click", (e) => {
+          if (e.target.closest("button")) box.open = false;
+        });
+        document.addEventListener("click", (e) => {
+          if (!box.contains(e.target)) box.open = false;
+        });
+      })();
+    </script>
+    <style>
+      /* 画像表示エリアは、ドラッグや長押しで文字・画像が選択されないようにする */
+      .canvas-area,
+      .canvas-area * {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-user-drag: none;
+      }
+    </style>
+    <script>
+      ["selectstart", "dragstart", "contextmenu"].forEach((t) =>
+        document
+          .querySelector(".canvas-area")
+          .addEventListener(t, (e) => e.preventDefault()),
+      );
+    </script>
+    <style>
+      .world.world.world {
+        display: grid;
+        grid-template-columns: repeat(3, max-content);
+        grid-auto-flow: row;
+        align-items: start;
+      }
+      .world figure.raster {
+        width: max-content;
+        background: #fff;
+      }
+      .world figure.raster canvas {
+        display: block;
+      }
+      .world figure.raster:not(:has(canvas:not([hidden]))) {
+        display: none;
+      }
+    </style>
+    <script>
+      // 編集中の画像も「塗り・線画・統合」に分けて表示する
+      (() => {
+        const world = document.querySelector(".world"),
+          views = document.querySelector(".svg-view-bar");
+        const make = (name, ...items) => {
+          const f = document.createElement("figure");
+          f.className = "raster";
+          const c = document.createElement("figcaption");
+          c.textContent = name;
+          f.append(...items, c);
+          return f;
+        };
+        const fill = document.createElement("canvas"),
+          line = document.createElement("canvas");
+        const main = make("統合");
+        main.prepend(canvas, workCanvas);
+        world.prepend(make("塗り", fill), make("線画", line), main);
+        const grab = (target, o) => {
+          const keep = { colorMode: state.colorMode, thresh: state.thresh };
+          Object.assign(state, o);
+          try {
+            renderRaw();
+            if (
+              target.width !== canvas.width ||
+              target.height !== canvas.height
+            ) {
+              target.width = canvas.width;
+              target.height = canvas.height;
+            }
+            const x = target.getContext("2d");
+            x.clearRect(0, 0, target.width, target.height);
+            x.drawImage(canvas, 0, 0);
+          } finally {
+            Object.assign(state, keep);
+          }
+        };
+        drawLayers = () => {
+          if (fill.hidden || !outputReady) return;
+          grab(fill, {
+            colorMode: state.colorMode === "color" ? "color" : "monoPosterLine",
+            thresh: -1e9,
+          });
+          grab(line, { colorMode: "mono" });
+        };
+        views.addEventListener("click", (e) => {
+          const v = e.target.dataset.v;
+          if (!v) return;
+          fill.hidden = line.hidden = v === "svg";
+          renderFrame();
+        });
+        renderFrame();
+      })();
+    </script>
+    <style>
+      .dock .bar.bar {
+        background: none;
+        border: 0;
+        padding: 0;
+        gap: 6px;
+        align-items: stretch;
+      }
+      .grp {
+        display: flex;
+        align-items: center;
+        background: #fff;
+        border: 2px solid var(--ink);
+        border-radius: 12px;
+        padding: 3px 5px;
+        gap: 3px;
+      }
+      .grp > small {
+        font-size: 10px;
+        font-weight: 800;
+        color: var(--muted);
+        margin-right: 2px;
+        white-space: nowrap;
+      }
+      .bar .grp button {
+        border: 2px solid var(--ink);
+        box-shadow: none;
+        min-width: 30px;
+        min-height: 30px;
+        padding: 2px 9px;
+      }
+      /* どれか1つを選ぶ：連結ボタン／拡大縮小：丸／向き：角／全画面：黄色 */
+      .grp.pick button {
+        border-radius: 0;
+        margin-left: -2px;
+        margin-right: -1px;
+      }
+      .grp.pick button:first-of-type {
+        border-radius: 9px 0 0 9px;
+      }
+      .grp.pick button:last-of-type {
+        border-radius: 0 9px 9px 0;
+      }
+      .grp.zoomg button {
+        border-radius: 999px;
+      }
+      .grp.turng button {
+        border-radius: 5px;
+      }
+      .bar .grp button.full-btn {
+        background: var(--yellow);
+        border-radius: 9px;
+      }
+      .header-actions {
+        gap: 10px;
+      }
+      .header-actions .grp {
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 4px 8px 7px;
+      }
+      .world.world.world:not([data-layer="all"]),
+      .world.world.world[data-src="orig"] {
+        display: flex;
+      }
+      .world .orig canvas {
+        display: block;
+      }
+      .world[data-src="orig"] figure:not(.orig),
+      .world:not([data-src="orig"]) figure.orig,
+      .world[data-src="svg"] figure.raster,
+      .world[data-src="png"] .svg-preview-box figure {
+        display: none;
+      }
+      .world[data-layer="fill"] figure[data-l]:not([data-l="fill"]),
+      .world[data-layer="line"] figure[data-l]:not([data-l="line"]),
+      .world[data-layer="both"] figure[data-l]:not([data-l="both"]),
+      .world[data-layer="fill"] .svg-preview-box figure:not(:nth-child(1)),
+      .world[data-layer="line"] .svg-preview-box figure:not(:nth-child(2)),
+      .world[data-layer="both"] .svg-preview-box figure:not(:nth-child(3)) {
+        display: none;
+      }
+      .canvas-area.full,
+      .canvas-area:fullscreen {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+      }
+    </style>
+    <script>
+      (() => {
+        const area = document.querySelector(".canvas-area"),
+          world = area.querySelector(".world"),
+          bar = area.querySelector(".bar"),
+          views = bar.querySelector(".svg-view-bar");
+        const el = (tag, cls, html = "") => {
+          const e = document.createElement(tag);
+          e.className = cls;
+          e.innerHTML = html;
+          return e;
+        };
+        const group = (cls, label, ...items) => {
+          const g = el(
+            "div",
+            "grp " + cls,
+            label ? `<small>${label}</small>` : "",
+          );
+          g.append(...items);
+          return g;
+        };
+        // 元画像の表示枠と、レイヤーの目印
+        const orig = el(
+          "figure",
+          "raster orig",
+          "<figcaption>元画像</figcaption>",
+        );
+        workCanvas.hidden = false;
+        orig.prepend(workCanvas);
+        world.prepend(orig);
+        [...world.querySelectorAll("figure.raster:not(.orig)")].forEach(
+          (f, i) => (f.dataset.l = ["fill", "line", "both"][i]),
+        );
+        const zoom = bar.querySelector("[data-z]").parentNode,
+          turns = [...bar.querySelector(".turn").children];
+        const fit = () => zoom.querySelector('[data-z="fit"]').click();
+        const picks = {};
+        const pick = (key, label, items) => {
+          const btns = items.map(([v, t]) => {
+            const b = el("button", "");
+            b.type = "button";
+            b.textContent = t;
+            b.dataset[key] = v;
+            b.onclick = () => {
+              world.dataset[key] = v;
+              apply();
+            };
+            return b;
+          });
+          picks[key] = btns;
+          return group("pick", label, ...btns);
+        };
+        const apply = () => {
+          const { src, layer } = world.dataset;
+          for (const key in picks)
+            picks[key].forEach((b) => {
+              b.classList.toggle(
+                "active",
+                b.dataset[key] === world.dataset[key],
+              );
+              b.disabled = key === "layer" && src === "orig";
+            });
+          views
+            .querySelector(
+              `[data-v="${src === "svg" || src === "all" ? "split" : "canvas"}"]`,
+            )
+            .click();
+          setTimeout(fit, 50);
+        };
+        const full = el("button", "full-btn", "⛶ 全画面");
+        full.type = "button";
+        const isFull = () =>
+          area.classList.contains("full") ||
+          document.fullscreenElement === area;
+        const label = () => {
+          full.textContent = isFull() ? "✕ 全画面を終了" : "⛶ 全画面";
+          setTimeout(fit, 100);
+        };
+        full.onclick = () => {
+          if (document.fullscreenElement) return document.exitFullscreen();
+          if (area.classList.contains("full")) {
+            area.classList.remove("full");
+            return label();
+          }
+          const fallback = () => {
+            area.classList.add("full");
+            label();
+          };
+          area.requestFullscreen
+            ? area.requestFullscreen().catch(fallback)
+            : fallback();
+        };
+        document.addEventListener("fullscreenchange", label);
+        addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && area.classList.contains("full")) {
+            area.classList.remove("full");
+            label();
+          }
+        });
+        bar.querySelector(".turn").remove();
+        [...bar.children].forEach((c) => (c.hidden = true));
+        views.style.display = "none";
+        zoom.hidden = false;
+        bar.append(
+          pick("src", "画像", [
+            ["orig", "元画像"],
+            ["png", "PNG"],
+            ["svg", "SVG"],
+            ["all", "両方"],
+          ]),
+          pick("layer", "レイヤー", [
+            ["fill", "塗り"],
+            ["line", "線画"],
+            ["both", "統合"],
+            ["all", "すべて"],
+          ]),
+          group("zoomg", "拡大", zoom),
+          group("turng", "向き", ...turns),
+          group("", "", full),
+        );
+        $("genSvgBtn").addEventListener("click", (e) => {
+          if (e.isTrusted && world.dataset.src !== "all") {
+            world.dataset.src = "svg";
+            apply();
+          }
+        });
+        world.dataset.src = "png";
+        world.dataset.layer = "all";
+        apply();
+        // 上部のボタンも役割ごとにまとめる
+        const head = document.querySelector(".header-actions"),
+          byId = (id) => $(id).closest(".file-label") || $(id);
+        const exp = head.querySelector(".export");
+        head.append(
+          group(
+            "",
+            "入力",
+            ...["fileInput", "cameraBtn", "screenBtn", "stopLiveBtn"].map(byId),
+          ),
+          group("", "360°", byId("panoInput"), $("panoResetBtn")),
+          exp,
+        );
+      })();
+    </script>
+    <script>
+      // 360°画像は、塗り・線画・元画像・SVGのどの表示でもドラッグとホイールで見回せる
+      (() => {
+        const stage = document.querySelector(".stage-wrap");
+        const hit = (e) =>
+          panoramaActive &&
+          e.target !== canvas &&
+          e.target.closest &&
+          e.target.closest(".world figure");
+        const redraw = () => {
+          renderPanorama();
+          renderFrame();
+        };
+        let last = null;
+        stage.addEventListener(
+          "pointerdown",
+          (e) => {
+            if (e.button !== 0 || !hit(e)) return;
+            e.stopImmediatePropagation();
+            last = [e.pointerId, e.clientX, e.clientY];
+            stage.setPointerCapture(e.pointerId);
+          },
+          true,
+        );
+        stage.addEventListener(
+          "pointermove",
+          (e) => {
+            if (!last || e.pointerId !== last[0]) return;
+            e.stopImmediatePropagation();
+            panoYaw -= (e.clientX - last[1]) * 0.004;
+            panoPitch = Math.max(
+              -1.55,
+              Math.min(1.55, panoPitch + (e.clientY - last[2]) * 0.004),
+            );
+            last = [e.pointerId, e.clientX, e.clientY];
+            redraw();
+          },
+          true,
+        );
+        ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) =>
+          stage.addEventListener(t, (e) => {
+            if (last && e.pointerId === last[0]) last = null;
+          }),
+        );
+        stage.addEventListener(
+          "wheel",
+          (e) => {
+            if (!hit(e)) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            panoFov = Math.max(
+              0.45,
+              Math.min(1.8, panoFov + Math.sign(e.deltaY) * 0.07),
+            );
+            redraw();
+          },
+          { capture: true, passive: false },
+        );
+      })();
+    </script>
+    <style>
+      :root[data-theme="dark"] {
+        --ink: #8d9bd0;
+        --cream: #171c33;
+        --panel-2: #242c4d;
+        --text: #eef1ff;
+        --muted: #a9b3da;
+        --accent-2: #9ccaff;
+        --blue: #2c4a9e;
+        color-scheme: dark;
+      }
+      [data-theme="dark"] body {
+        color: var(--text);
+        background: #0d1122;
+      }
+      [data-theme="dark"] :is(button, .file-label, select, .num-input, .seek) {
+        color: var(--text);
+      }
+      [data-theme="dark"] :is(button, .file-label):hover {
+        background: #33406e;
+      }
+      [data-theme="dark"]
+        :is(
+          .grp,
+          .export > div,
+          .canvas-area .status-bar,
+          .seek,
+          input[type="color"]
+        ) {
+        background: var(--panel-2);
+        color: var(--text);
+      }
+      [data-theme="dark"] .canvas-area {
+        background:
+          radial-gradient(#ffffff14 2px, transparent 3px) 0 0/18px 18px,
+          #10152a;
+      }
+      [data-theme="dark"]
+        :is(
+          button.active,
+          button.primary,
+          .bar .grp button.full-btn,
+          .export summary,
+          .section-title,
+          .badge,
+          figcaption
+        ) {
+        color: #111a45;
+      }
+      [data-theme="dark"] :is(button.active, button.active:hover) {
+        background: var(--pink);
+      }
+      [data-theme="dark"] :is(button.primary, .bar .grp button.full-btn) {
+        background: var(--yellow);
+      }
+    </style>
+    <script>
+      (() => {
+        const root = document.documentElement,
+          b = document.createElement("button");
+        b.type = "button";
+        const set = (dark) => {
+          root.dataset.theme = dark ? "dark" : "light";
+          b.textContent = dark ? "☀ ライト" : "☾ ダーク";
+          b.setAttribute("aria-pressed", dark);
+        };
+        const os = matchMedia("(prefers-color-scheme: dark)");
+        let chosen = false;
+        set(os.matches);
+        os.addEventListener("change", (e) => {
+          if (!chosen) set(e.matches);
+        });
+        b.onclick = () => {
+          chosen = true;
+          set(root.dataset.theme !== "dark");
+        };
+        document.querySelector(".header-actions").append(b);
+      })();
+    </script>
+  </body>
 </html>
