@@ -736,5 +736,125 @@ $("stopRecordBtn").addEventListener("click",stopRecording);
 try{initGL();initPanoramaGL();setupPanoramaControls();syncUI();loadDefaultSample();}
 catch(err){statusBar.textContent=`WebGL初期化エラー：${err.message}`;console.error(err);}
 </script>
+<style>
+#bgInput{display:block;max-width:170px;font-size:11px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;position:sticky;top:-10px;background:var(--cream);padding:6px 0;z-index:2}
+.tabs button[aria-pressed=true]{background:var(--pink)}
+.field-row{font-size:13px}input[type=range]{height:24px}
+[hidden]{display:none!important}
+.guide{display:flex;align-items:flex-end;gap:12px;width:100%}
+.guide svg{width:84px;flex:none;cursor:pointer}
+.guide .status-bar{position:relative;text-align:left;align-self:center}
+.guide .status-bar::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:0;border-right:8px solid var(--ink)}
+.canvas-area.drop{outline:5px dashed var(--pink);outline-offset:-10px}
+</style>
+<script>
+(()=>{
+const controls=document.querySelector(".controls"),old=[...controls.querySelectorAll(".section")].slice(1);
+const bar=document.createElement("div");bar.className="tabs";controls.append(bar);
+const field=id=>$(id).closest(".field");
+const panes=[["基本",["colorMode","levels","temp","outBright","outSat"]],["線画",["monoPosterMix","thresh","gain","satWeight","axis45Weight"]],["背景",["alphaMode"]],["詳細",["resAutoMode","res","histNormMode","histNormStrength"]]].map(([name,ids],i)=>{
+  const pane=document.createElement("div"),b=document.createElement("button");
+  ids.forEach(id=>pane.append(field(id)));controls.append(pane);
+  b.textContent=name;bar.append(b);
+  b.onclick=()=>panes.forEach(x=>{x.pane.hidden=x.b!==b;x.b.setAttribute("aria-pressed",x.b===b);});
+  return{pane,b};
+});
+old.forEach(e=>e.remove());panes[0].b.click();
+// 今の設定で使わない項目は隠す
+const show=()=>{
+  const m=state.colorMode;
+  field("monoPosterMix").hidden=m!=="monoPosterLine";
+  field("levels").hidden=field("outSat").hidden=m==="mono";
+  field("res").hidden=state.resAutoMode!=="manual";
+  $("bgColor").closest(".field-row").hidden=state.alphaMode!=="color";
+  $("bgInput").closest(".field-row").hidden=state.alphaMode!=="image";
+};
+const sync=syncUI;syncUI=()=>{sync();show();};show();
+// スライダーはダブルクリックで初期値に戻る
+controls.querySelectorAll("input[type=range]").forEach(r=>{r.title="ダブルクリックで初期値に戻す";r.ondblclick=()=>{r.value=BEST_PRESET[r.id];r.dispatchEvent(new Event("input"));};});
+// ドラッグ＆ドロップ、貼り付け
+const area=document.querySelector(".canvas-area");
+const open=f=>{if(!f||!/^(image|video)\//.test(f.type))return;const d=new DataTransfer();d.items.add(f);$("fileInput").files=d.files;$("fileInput").dispatchEvent(new Event("change"));};
+addEventListener("dragover",e=>{e.preventDefault();area.classList.add("drop");});
+addEventListener("dragleave",e=>{if(!e.relatedTarget)area.classList.remove("drop");});
+addEventListener("drop",e=>{e.preventDefault();area.classList.remove("drop");open(e.dataTransfer.files[0]);});
+addEventListener("paste",e=>open(e.clipboardData.files[0]));
+// 押している間だけ元画像
+const cmp=document.createElement("button");cmp.textContent="長押しで元画像と比較";
+document.querySelector(".stage-wrap").append(workCanvas);workCanvas.hidden=true;
+const peek=on=>{workCanvas.hidden=!on;canvas.hidden=on;};
+cmp.onpointerdown=()=>peek(true);["pointerup","pointerleave","pointercancel"].forEach(t=>cmp.addEventListener(t,()=>peek(false)));
+cmp.onkeydown=e=>{if(e.key===" "||e.key==="Enter")peek(true);};cmp.onkeyup=cmp.onblur=()=>peek(false);
+area.append(cmp);
+// 案内役（オリジナルキャラクター）
+const g=document.createElement("div");g.className="guide";
+g.innerHTML=`<svg viewBox="0 0 120 130" role="button" tabindex="0" aria-label="使い方のヒント" stroke="#17245c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M22 66C16 22 40 14 60 14s45 9 39 54l5 24-19-6H34l-20 6z" fill="#5fd0c5"/>
+<path d="M36 130l6-32q18-9 36 0l7 32z" fill="#ff6f91"/><path d="M50 95l10 12 10-12z" fill="#fff"/>
+<path d="M29 55q0-30 31-30t31 30q0 37-31 39-31-2-31-39z" fill="#ffe3d0"/>
+<path d="M27 60q0-39 34-39t33 39q-13-4-19-21-12 18-48 21z" fill="#5fd0c5"/>
+<ellipse cx="46" cy="65" rx="6" ry="8" fill="#2257d6"/><ellipse cx="75" cy="65" rx="6" ry="8" fill="#2257d6"/>
+<g fill="#fff" stroke="none"><circle cx="48" cy="62" r="2.5"/><circle cx="77" cy="62" r="2.5"/></g>
+<g fill="#ff6f9188" stroke="none"><ellipse cx="38" cy="77" rx="6" ry="3"/><ellipse cx="83" cy="77" rx="6" ry="3"/></g>
+<path d="M54 80q6 8 13 0z" fill="#c4123f"/>
+<path d="M24 29Q30 3 66 8t30 24q-34-14-72-3z" fill="#ffc93c"/><path d="M62 8l3-6"/>
+<path d="M92 126l14-40" stroke-width="6"/><path d="M104 88q-3-15 11-20 4 14-5 22z" fill="#ff6f91"/>
+<circle cx="95" cy="114" r="8" fill="#ffe3d0"/></svg>`;
+g.append(statusBar);area.append(g);
+const tips=["画像や動画は、ここにドラッグするか貼り付けても開けるよ。","スライダーはダブルクリックで元に戻せるよ。","線が多すぎるときは「線画」タブのしきい値を下げてね。","透過画像の背景は「背景」タブで選べるよ。"];
+let n=0;const say=()=>statusBar.textContent=tips[n++%tips.length];
+g.firstChild.onclick=say;g.firstChild.onkeydown=e=>{if(e.key==="Enter")say();};say();
+})();
+</script>
+<style>
+.seek{display:flex;align-items:center;gap:8px;width:100%;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px 6px 6px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.seek input{flex:1;min-width:0}.seek span{white-space:nowrap}
+</style>
+<script>
+(()=>{
+const box=document.createElement("div");box.className="seek";box.hidden=true;
+box.innerHTML='<button type="button">一時停止</button><input type="range" min="0" max="1000" step="1" value="0" aria-label="動画の再生位置"><span></span>';
+const [btn,bar,time]=box.children;
+document.querySelector(".guide").before(box);
+const fmt=t=>Number.isFinite(t)?`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`:"--:--";
+let dragging=false;
+const update=()=>{
+  box.hidden=sourceType!=="video";
+  if(box.hidden)return;
+  const d=videoEl.duration,ok=Number.isFinite(d)&&d>0;
+  bar.disabled=!ok;
+  if(ok&&!dragging)bar.value=videoEl.currentTime/d*1000;
+  time.textContent=`${fmt(videoEl.currentTime)} / ${fmt(d)}`;
+  btn.textContent=videoEl.paused?"再生":"一時停止";
+};
+setInterval(update,100);
+bar.addEventListener("input",()=>{dragging=true;videoEl.currentTime=bar.value/1000*videoEl.duration;update();});
+["change","pointerup","pointercancel","blur"].forEach(t=>bar.addEventListener(t,()=>dragging=false));
+btn.onclick=()=>{videoEl.paused?videoEl.play():videoEl.pause();update();};
+// 移動先のコマが読み込めたら描き直す
+videoEl.addEventListener("seeked",()=>{if(sourceType==="video")renderFrame();});
+// 一時停止中の設定変更もすぐ反映
+["input","change","click"].forEach(t=>document.querySelector(".controls").addEventListener(t,()=>{if(sourceType==="video"&&videoEl.paused)renderFrame();}));
+})();
+</script>
+<style>.seek{flex-wrap:wrap;border-radius:18px}.seek>input{min-width:120px}.vol{display:flex;align-items:center;gap:6px}.vol input{width:80px}</style>
+<script>
+(()=>{
+const box=document.createElement("div");box.className="vol";
+box.innerHTML='<button type="button">消音中</button><input type="range" min="0" max="100" step="1" value="70" aria-label="音量">';
+const [btn,vol]=box.children;
+document.querySelector(".seek").append(box);
+const label=()=>btn.textContent=videoEl.muted||videoEl.volume===0?"消音中":"音あり";
+videoEl.volume=0.7;
+btn.onclick=()=>{
+  const silent=videoEl.muted||videoEl.volume===0;
+  videoEl.muted=!silent;
+  if(silent&&videoEl.volume===0){vol.value=70;videoEl.volume=0.7;}
+};
+vol.oninput=()=>{videoEl.volume=vol.value/100;videoEl.muted=videoEl.volume===0;};
+videoEl.addEventListener("volumechange",label);
+})();
+</script>
 </body>
 </html>
